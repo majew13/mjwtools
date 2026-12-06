@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Generuj kod QR</title>
+<style>
+/* Fonty: wgraj pliki do folderu fonts/ obok index.html (nazwy jak niżej). */
+@font-face{font-family:"Chump Change";src:local("Chump Change"),local("ChumpChange"),url("../fonts/ChumpChange.woff2") format("woff2"),url("../fonts/ChumpChange.ttf") format("truetype");font-weight:400;font-display:swap}
+@font-face{font-family:"Caviar Dreams";src:local("Caviar Dreams"),local("CaviarDreams"),url("../fonts/CaviarDreams.woff2") format("woff2"),url("../fonts/CaviarDreams.ttf") format("truetype");font-weight:400;font-display:swap}
+@font-face{font-family:"Caviar Dreams";src:local("Caviar Dreams Bold"),local("CaviarDreams-Bold"),url("../fonts/CaviarDreams_Bold.woff2") format("woff2"),url("../fonts/CaviarDreams_Bold.ttf") format("truetype");font-weight:700;font-display:swap}
+/* VOICE: rzeczowe narzędzie, spokojne i szybkie
+   IDEA: naklejka/etykieta drukowana z kodem QR; profil jak szuflada z naklejkami
+   PICTURE: duży podgląd kodu; w profilu siatka miniatur zapisanych kodów
+   COLOUR and TYPE: biel, czerń, pomarańcz #FCBA63 na wszystkim, co klikalne; Chump Change + Caviar Dreams
+   LAYOUT: pasek konta u góry, nagłówek, formularz + naklejka; profil: kody, potem konto */
+:root{color-scheme:light dark;--bg:light-dark(#f4f4f1,#121413);--card:light-dark(#fff,#1c1f1e);--ink:light-dark(#111,#eef0ee);--mute:light-dark(#5d635f,#9aa29d);--line:light-dark(#dcddd8,#2e3331);--acc:light-dark(#007a5c,#3fd3a6);--accInk:light-dark(#fff,#062a1f);--warn:light-dark(#b42318,#ff8a7a);--or:#FCBA63;--orInk:#1a1206;--orTint:light-dark(#fff4e6,#2e2416);--disp:"Chump Change",Impact,"Arial Black",sans-serif;--txt:"Caviar Dreams","Century Gothic","Avenir Next",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--txt);overflow-x:clip}
+h1{font-family:var(--disp);font-weight:400;line-height:1.05;margin:0;text-wrap:balance}
+h2,h3{font-family:var(--txt);font-weight:700;line-height:1.15;margin:0;text-wrap:balance}
+a{color:var(--or);font-weight:700;text-underline-offset:3px}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+[hidden]{display:none!important}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:2px solid var(--or);background:transparent;cursor:pointer;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;color:inherit;white-space:nowrap;transition:background .15s}
+.btn:hover{background:var(--orTint)}
+.btn.pri,.btn.dark{background:var(--or);color:var(--orInk)}
+.btn.pri:hover,.btn.dark:hover{filter:brightness(.95)}
+.btn.danger{color:var(--warn)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px max(4vw,16px);border-bottom:1px solid var(--line);background:var(--card);flex-wrap:wrap}
+.brand{font-family:var(--disp);font-weight:400;font-size:24px;letter-spacing:.02em;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:12px}
+.brand img{height:34px;width:auto;display:block}
+@media(prefers-color-scheme:dark){.brand img{filter:invert(1)}}
+.acct{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.who{font-size:14px;color:var(--mute);max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#cfgWarn{background:light-dark(#fff4e5,#2b2011);color:light-dark(#7a4b00,#ffcf8a);font-size:14px;padding:10px max(4vw,16px);border-bottom:1px solid var(--line)}
+</style>
+<nav class="top" aria-label="Konto">
+  <a class="brand" href="#"><img src="data:image/png;base64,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" alt="MW" width="68" height="34">Generator QR</a>
+  <div class="acct" id="acctOut">
+    <button class="btn" id="btnLogin">Zaloguj się</button>
+    <button class="btn dark" id="btnRegister">Zarejestruj się</button>
+  </div>
+  <div class="acct" id="acctIn" hidden>
+    <span class="who" id="who"></span>
+    <a class="btn" href="#profil" id="lnkProfile">Mój profil</a>
+    <button class="btn" id="btnLogout">Wyloguj</button>
+  </div>
+</nav>
+<div id="cfgWarn" hidden>Tymczasowo tworzenie konta i zarządzanie profilem jest niedostępne.</div>
+
+<!-- ================= WIDOK: GENERATOR ================= -->
+<style>
+.wrap{max-width:1180px;margin:0 auto;padding:clamp(24px,4vw,52px) max(4vw,16px)}
+header{text-align:center;margin-bottom:clamp(20px,3vw,32px)}
+header h1{font-size:clamp(38px,6vw,60px);letter-spacing:.02em}
+.reg{display:inline-block;margin-top:12px;color:var(--or);font-weight:700;text-underline-offset:4px;padding:6px 4px;background:none;border:0;cursor:pointer;text-decoration:underline}
+.grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(18px,3vw,36px);align-items:start}
+@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:clamp(16px,2.4vw,26px)}
+.tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-bottom:12px;background:var(--bg);padding:5px;border-radius:12px}
+.tabs button{min-height:44px;border-radius:9px;border:2px solid transparent;background:transparent;cursor:pointer;font-weight:700}
+.tabs button:hover{border-color:var(--or)}
+.tabs button[aria-pressed=true]{background:var(--or);color:var(--orInk)}
+label{display:block;font-size:14px;font-weight:700;margin:12px 0 6px}
+input[type=text],input[type=url],input[type=email],input[type=tel],input[type=password]{width:100%;min-height:44px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+input[readonly]{color:var(--mute)}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:0 14px}
+.panel h2{font-size:20px;margin:26px 0 4px;padding-top:18px;border-top:1px solid var(--line)}
+.hint{font-size:13px;color:var(--mute);margin:6px 0 0}
+.hint.warn{color:var(--warn);font-weight:700}
+</style>
+<main id="vGen">
+<div class="wrap">
+<header>
+  <h1>GENERUJ KOD QR</h1>
+  <button class="reg" id="reg">Zarejestruj się, aby zarządzać swoimi kodami</button>
+  <p class="hint" id="regIn" hidden>Twoje kody zapisujesz poniżej podglądu. Wszystkie znajdziesz w <a href="#profil">swoim profilu</a>.</p>
+</header>
+<div class="grid">
+<section class="panel" aria-label="Ustawienia kodu">
+  <div class="tabs" id="tabs" role="group" aria-label="Rodzaj kodu"></div>
+  <form id="form" autocomplete="off"></form>
+  <h2>Kolory</h2>
+  <p class="hint">Gotowe kolory, koło barw albo własna wartość HEX.</p>
+<style>
+.cp{margin-top:14px}
+.cp h3{font-size:15px;margin-bottom:8px}
+.cpRow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.sw{width:36px;height:36px;border-radius:9px;border:1px solid var(--line);cursor:pointer;padding:0}
+.sw:hover{outline:2px solid var(--or);outline-offset:2px}
+.sw[aria-pressed=true]{outline:3px solid var(--or);outline-offset:2px}
+.wheelBtn{height:36px;padding:0 12px 0 6px;border-radius:9px;border:2px solid var(--or);background:transparent;cursor:pointer;display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px}
+.wheelBtn:hover,.wheelBtn[aria-expanded=true]{background:var(--orTint)}
+.wheelBtn i{width:24px;height:24px;border-radius:50%;background:conic-gradient(red,#ff0,lime,cyan,blue,#f0f,red)}
+.hex{display:flex;align-items:center;border:1px solid var(--line);border-radius:9px;background:var(--bg);height:36px;padding-left:10px;width:130px}
+.hex span{color:var(--mute);font-family:ui-monospace,Menlo,monospace}
+.hex input{border:0;background:transparent;width:100%;height:100%;font-family:ui-monospace,Menlo,monospace;text-transform:uppercase;padding:0 8px 0 2px;outline:0}
+.hex:focus-within{outline:3px solid var(--or);outline-offset:2px}
+.hex.bad{border-color:var(--warn)}
+.cur{width:36px;height:36px;border-radius:50%;border:2px solid var(--line);flex:none}
+.wheelPop{margin-top:10px;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);display:flex;gap:16px;flex-wrap:wrap;align-items:center}
+.wheelWrap{position:relative;width:200px;height:200px;flex:none;touch-action:none;cursor:crosshair}
+.wheelWrap canvas{width:200px;height:200px;border-radius:50%;display:block}
+.mk{position:absolute;width:18px;height:18px;margin:-9px 0 0 -9px;border:3px solid #fff;border-radius:50%;box-shadow:0 0 0 1px #000,0 2px 6px rgba(0,0,0,.4);pointer-events:none}
+.vbox{flex:1 1 140px}
+.vbox input{width:100%;height:44px;accent-color:var(--or)}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;background:var(--bg);padding:5px;border-radius:12px}
+.seg button{min-height:44px;border-radius:9px;border:2px solid transparent;background:transparent;cursor:pointer;font-weight:700;white-space:nowrap}
+.seg button:hover{border-color:var(--or)}
+.seg button[aria-pressed=true]{background:var(--or);color:var(--orInk)}
+</style>
+  <div id="colors"></div>
+  <h2>Pobieranie</h2>
+  <label id="pngLab">Rozmiar PNG</label>
+  <div class="seg" id="sizes" role="group" aria-labelledby="pngLab"></div>
+  <p class="hint">SVG jest wektorowy, zapisany w rozmiarze 1000×1000 px. Można go powiększać bez utraty jakości.</p>
+</section>
+
+<style>
+.out{position:sticky;top:16px}
+@media(max-width:760px){.out{position:static}}
+.sticker{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:clamp(16px,3vw,28px);box-shadow:0 18px 40px -24px rgba(0,0,0,.35)}
+.editBar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;background:var(--orTint);border-radius:10px;padding:8px 12px;margin-bottom:14px;font-size:14px;font-weight:700}
+.editBar button{background:none;border:0;color:var(--or);font-weight:700;text-decoration:underline;cursor:pointer;font-size:14px;min-height:32px}
+.qrbox{aspect-ratio:1;border-radius:12px;overflow:hidden;display:grid;place-items:center;background:#fff;border:1px solid var(--line)}
+.qrbox img{width:100%;height:100%;image-rendering:pixelated;display:block}
+.empty{color:#666;padding:20px;text-align:center}
+.meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin:12px 2px 0}
+.btns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}
+.btns button{min-height:50px;border-radius:10px;border:2px solid var(--or);background:transparent;cursor:pointer;font-weight:700;line-height:1.2}
+.btns button:hover:not(:disabled){background:var(--orTint)}
+.btns button small{display:block;font-weight:400;font-size:13px;opacity:.8}
+.btns button.pri,.btns button.pri:hover:not(:disabled){background:var(--or);color:var(--orInk)}
+.btns button:disabled{opacity:.45;cursor:not-allowed}
+#msg{min-height:20px;font-size:13px;color:var(--mute);margin:10px 2px 0}
+.saveBox{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.saveBox label{margin-top:0}
+.saveRow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.saveRow .btn{flex:1 1 auto}
+</style>
+<section class="out" aria-label="Podgląd">
+  <div class="sticker">
+    <div class="editBar" id="editBar" hidden><span id="editTxt"></span><button id="cancelEdit">Zakończ edycję</button></div>
+    <div class="qrbox" id="qrbox"><div class="empty">Wpisz treść, a kod pojawi się tutaj.</div></div>
+    <div class="meta"><span id="info">—</span><span id="len"></span></div>
+    <div class="btns">
+      <button class="pri" id="dlPng" disabled>Pobierz PNG<small id="pngInfo">1000×1000 px</small></button>
+      <button id="dlSvg" disabled>Pobierz SVG<small>wektor 1000×1000 px</small></button>
+    </div>
+    <p id="msg" role="status">Kod możesz też zapisać, klikając go prawym przyciskiem (na telefonie: przytrzymaj).</p>
+    <div class="saveBox">
+      <label for="codeName">Nazwa kodu (widoczna tylko dla Ciebie)</label>
+      <input type="text" id="codeName" maxlength="80" placeholder="np. Ulotka – wiosna 2027">
+      <div class="saveRow">
+        <button class="btn dark" id="saveBtn" disabled>Zapisz w moich kodach</button>
+        <button class="btn" id="saveNew" hidden disabled>Zapisz jako nowy</button>
+      </div>
+    </div>
+  </div>
+</section>
+</div>
+</div>
+</main>
+
+<!-- ================= WIDOK: PROFIL ================= -->
+<style>
+.profHead{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:24px}
+.profHead h1{font-size:clamp(32px,4.6vw,46px)}
+.profHead p{margin:6px 0 0;color:var(--mute)}
+.secHead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:8px 0 14px}
+.secHead h2{font-size:24px}
+.count{color:var(--mute);font-weight:400;font-size:16px}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+.tools input{width:220px;min-height:44px}
+.codes{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
+.code{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.code .th{aspect-ratio:1;border-radius:10px;overflow:hidden;border:1px solid var(--line)}
+.code .th img{width:100%;height:100%;display:block;image-rendering:pixelated}
+.code h3{font-size:17px;overflow-wrap:anywhere}
+.code .sub{font-size:13px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--bg);border:1px solid var(--line);margin-right:6px}
+.code .acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:auto}
+.code .acts .btn{min-height:40px;padding:0 8px;font-size:14px}
+.emptyBox{background:var(--card);border:1px dashed var(--line);border-radius:16px;padding:40px 20px;text-align:center;color:var(--mute)}
+.emptyBox .btn{margin-top:14px}
+.acctGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-top:8px}
+.acctGrid .panel h3{font-size:18px;margin-bottom:4px}
+.acctGrid form .btn{margin-top:14px}
+.danger{border-color:light-dark(#f1c4bf,#4a2420)}
+.fmsg{font-size:14px;margin:10px 0 0;min-height:20px}
+.fmsg.err{color:var(--warn)}.fmsg.ok{color:var(--ink);font-weight:700}
+</style>
+<main id="vProf" hidden>
+<div class="wrap">
+  <div class="profHead">
+    <div><h1>Mój profil</h1><p id="profWho"></p></div>
+    <a class="btn pri" href="#" id="newCode">+ Nowy kod</a>
+  </div>
+
+  <div class="secHead">
+    <h2>Moje kody <span class="count" id="count"></span></h2>
+    <div class="tools"><input type="text" id="search" placeholder="Szukaj po nazwie lub treści" aria-label="Szukaj kodów"></div>
+  </div>
+  <div id="codes" class="codes" aria-live="polite"></div>
+
+  <div class="secHead" style="margin-top:44px"><h2>Konto</h2></div>
+  <div class="acctGrid">
+    <form class="panel" id="fName">
+      <h3>Dane</h3>
+      <label for="pName">Imię lub nazwa</label><input type="text" id="pName" maxlength="60" autocomplete="name">
+      <label for="pEmail">E-mail</label><input type="email" id="pEmail" readonly>
+      <button class="btn dark" type="submit">Zapisz dane</button>
+      <p class="fmsg" id="mName" role="status"></p>
+    </form>
+    <form class="panel" id="fPass">
+      <h3>Zmiana hasła</h3>
+      <label for="pPass1">Nowe hasło</label><input type="password" id="pPass1" minlength="8" autocomplete="new-password">
+      <label for="pPass2">Powtórz nowe hasło</label><input type="password" id="pPass2" minlength="8" autocomplete="new-password">
+      <button class="btn dark" type="submit">Zmień hasło</button>
+      <p class="fmsg" id="mPass" role="status"></p>
+    </form>
+    <div class="panel danger">
+      <h3>Usunięcie konta</h3>
+      <p class="hint">Trwale usuwa konto i wszystkie zapisane kody. Pobrane i wydrukowane kody nadal będą działać.</p>
+      <button class="btn danger" id="delAcct" style="margin-top:14px">Usuń konto</button>
+      <p class="fmsg" id="mDel" role="status"></p>
+    </div>
+  </div>
+</div>
+</main>
+
+<!-- ================= OKNA ================= -->
+<style>
+dialog{border:0;border-radius:18px;padding:0;background:var(--card);color:var(--ink);width:min(440px,calc(100vw - 24px));box-shadow:0 30px 80px -20px rgba(0,0,0,.5)}
+dialog::backdrop{background:rgba(10,12,11,.55)}
+.dlg{padding:clamp(20px,4vw,30px)}
+.dlgHead{display:flex;justify-content:space-between;align-items:start;gap:12px;margin-bottom:6px}
+.dlgHead h2{font-size:26px}
+.x{width:40px;height:40px;border-radius:10px;border:2px solid var(--or);background:transparent;cursor:pointer;font-size:22px;line-height:1;flex:none}
+.x:hover{background:var(--orTint)}
+.dlg .lead{color:var(--mute);margin:0 0 6px;font-size:15px}
+.dlg .btn.wide{width:100%;margin-top:18px}
+.chk{display:flex;align-items:center;gap:8px;font-weight:400;font-size:14px;margin-top:10px}
+.chk input{width:18px;height:18px;accent-color:var(--or)}
+.links{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:14px;font-size:14px}
+.links button{background:none;border:0;color:var(--or);font-weight:700;cursor:pointer;padding:6px 0;text-decoration:underline;text-underline-offset:3px;font-size:14px}
+.done{background:var(--orTint);border-radius:12px;padding:14px;margin-top:10px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:700;font-size:15px;box-shadow:0 10px 30px rgba(0,0,0,.3);max-width:calc(100vw - 32px);z-index:10}
+</style>
+<dialog id="dAuth" aria-labelledby="aTitle"><div class="dlg">
+  <div class="dlgHead"><h2 id="aTitle"></h2><button class="x" data-close aria-label="Zamknij">×</button></div>
+  <p class="lead" id="aLead"></p>
+  <form id="fAuth" novalidate>
+    <div data-m="register"><label for="aName">Imię (opcjonalnie)</label><input type="text" id="aName" maxlength="60" autocomplete="name"></div>
+    <div data-m="login register forgot"><label for="aEmail">E-mail</label><input type="email" id="aEmail" autocomplete="email" required></div>
+    <div data-m="login register newpass"><label for="aPass">Hasło</label><input type="password" id="aPass" autocomplete="current-password"></div>
+    <div data-m="register newpass"><label for="aPass2">Powtórz hasło</label><input type="password" id="aPass2" autocomplete="new-password"></div>
+    <label class="chk" data-m="login register newpass"><input type="checkbox" id="aShow"> Pokaż hasło</label>
+    <p class="hint" data-m="register newpass">Hasło musi mieć co najmniej 8 znaków.</p>
+    <p class="fmsg err" id="aErr" role="alert"></p>
+    <button class="btn pri wide" type="submit" id="aSubmit"></button>
+  </form>
+  <div class="done" id="aDone" hidden></div>
+  <div class="links">
+    <button type="button" data-m="login" data-go="forgot">Nie pamiętasz hasła?</button>
+    <button type="button" data-m="login" data-go="register">Nie masz konta? Zarejestruj się</button>
+    <button type="button" data-m="register forgot" data-go="login">Masz już konto? Zaloguj się</button>
+  </div>
+</div></dialog>
+
+<dialog id="dAsk" aria-labelledby="qTitle"><div class="dlg">
+  <div class="dlgHead"><h2 id="qTitle"></h2><button class="x" data-close aria-label="Zamknij">×</button></div>
+  <p class="lead" id="qText"></p>
+  <div id="qTypeBox" hidden><label for="qType" id="qTypeLab"></label><input type="text" id="qType" autocomplete="off"></div>
+  <div class="saveRow" style="margin-top:18px"><button class="btn" data-close>Anuluj</button><button class="btn danger" id="qOk"></button></div>
+</div></dialog>
+
+<dialog id="dRename" aria-labelledby="rTitle"><div class="dlg">
+  <div class="dlgHead"><h2 id="rTitle">Zmień nazwę</h2><button class="x" data-close aria-label="Zamknij">×</button></div>
+  <form id="fRename"><label for="rName">Nowa nazwa</label><input type="text" id="rName" maxlength="80" required>
+  <p class="fmsg err" id="rErr"></p>
+  <button class="btn pri wide" type="submit">Zapisz</button></form>
+</div></dialog>
+
+<div id="toast" role="status" hidden></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.js"></script>
+<script>
+{
+/* ============ KONFIGURACJA – uzupełnij danymi z Supabase ============
+   Supabase -> Project Settings -> API (lub Data API):
+   - Project URL                 -> SUPABASE_URL
+   - anon / publishable key      -> SUPABASE_KEY
+   Klucz "anon/publishable" jest publiczny i może być w tym pliku.
+   NIGDY nie wklejaj tu klucza "service_role" ani "secret".            */
+const SUPABASE_URL = '';
+const SUPABASE_KEY = '';
+/* ==================================================================== */
+
+const T={
+  url:{n:'Link',f:[['url','Adres strony','url','https://google.com']]},
+  vcard:{n:'Wizytówka',f:[['fn','Imię','text','Jan'],['ln','Nazwisko','text','Kowalski'],['org','Firma (opcjonalnie)','text',''],['title','Stanowisko (opcjonalnie)','text',''],['tel','Telefon','tel','+48 600 000 000'],['email','E-mail (opcjonalnie)','email','jan@example.com'],['web','Strona www (opcjonalnie)','url','']]}
+};
+const SIZES=[500,1000,2000];
+const BASIC=[['#000000','Czarny'],['#FFFFFF','Biały'],['#B83A32','Czerwony'],['#2F7A4F','Zielony'],['#2C5A9E','Niebieski']];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let st={type:'url',vals:{url:{url:'https://google.com'}},fg:'#000000',bg:'#FFFFFF',size:1000};
+const sv=store.get('qrgen2');if(sv){Object.assign(st,sv);if(!T[st.type])st.type='url';if(!SIZES.includes(st.size))st.size=1000}
+let qrData=null,lastSvg='';
+let sb=null,user=null,codes=[],editing=null,authReady=false;
+
+/* ---------- powiadomienia ---------- */
+let toastT;
+function toast(t){const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,3200)}
+
+/* ---------- kolory ---------- */
+const hex2rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const rgb2hex=(r,g,b)=>'#'+[r,g,b].map(v=>Math.round(v).toString(16).padStart(2,'0')).join('').toUpperCase();
+function hsv2rgb(h,s,v){const f=n=>{const k=(n+h/60)%6;return v-v*s*Math.max(0,Math.min(k,4-k,1))};return[f(5)*255,f(3)*255,f(1)*255]}
+function rgb2hsv(r,g,b){r/=255;g/=255;b/=255;const M=Math.max(r,g,b),m=Math.min(r,g,b),d=M-m;let h=0;
+  if(d){h=M===r?((g-b)/d)%6:M===g?(b-r)/d+2:(r-g)/d+4;h*=60;if(h<0)h+=360}return[h,M?d/M:0,M]}
+const lum=h=>{const c=hex2rgb(h).map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4});return .2126*c[0]+.7152*c[1]+.0722*c[2]};
+const contrast=(a,b)=>{const x=lum(a),y=lum(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+const pickers={};
+function makePicker(key,title){
+  const box=document.createElement('div');box.className='cp';
+  box.innerHTML=`<h3>${title}</h3><div class="cpRow">
+    <span class="cur" data-r="cur" aria-hidden="true"></span>
+    ${BASIC.map(([c,n])=>`<button type="button" class="sw" data-c="${c}" title="${n}" aria-label="${n}" style="background:${c}"></button>`).join('')}
+    <button type="button" class="wheelBtn" data-r="wb" aria-expanded="false"><i></i>Koło barw</button>
+    <label class="hex" style="margin:0" aria-label="${title}: własny kolor HEX"><span>#</span><input data-r="hex" maxlength="7" spellcheck="false"></label>
+  </div>
+  <div class="wheelPop" data-r="pop" hidden>
+    <div class="wheelWrap" data-r="ww"><canvas width="400" height="400" data-r="cv"></canvas><span class="mk" data-r="mk"></span></div>
+    <div class="vbox"><label style="margin-top:0">Jasność</label><input type="range" min="0" max="100" data-r="val" aria-label="Jasność"></div>
+  </div>`;
+  $('colors').appendChild(box);
+  const r=n=>box.querySelector(`[data-r="${n}"]`);
+  const P={hsv:rgb2hsv(...hex2rgb(st[key])),drawn:false};
+  const cv=r('cv'),ctx=cv.getContext('2d'),ww=r('ww'),mk=r('mk'),val=r('val'),hex=r('hex'),pop=r('pop'),wb=r('wb');
+  function drawWheel(){const W=400,R=W/2,img=ctx.createImageData(W,W);
+    for(let y=0;y<W;y++)for(let x=0;x<W;x++){const dx=x-R,dy=y-R,d=Math.hypot(dx,dy),i=(y*W+x)*4;
+      if(d>R)continue;let h=Math.atan2(dy,dx)*180/Math.PI;if(h<0)h+=360;
+      const c=hsv2rgb(h,Math.min(d/R,1),1);img.data[i]=c[0];img.data[i+1]=c[1];img.data[i+2]=c[2];img.data[i+3]=255}
+    ctx.putImageData(img,0,0)}
+  P.sync=fromWheel=>{const c=st[key];r('cur').style.background=c;
+    if(document.activeElement!==hex)hex.value=c.slice(1);hex.parentElement.classList.remove('bad');
+    box.querySelectorAll('.sw').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===c));
+    if(!fromWheel)P.hsv=rgb2hsv(...hex2rgb(c));
+    val.value=Math.round(P.hsv[2]*100);
+    const a=P.hsv[0]*Math.PI/180,d=P.hsv[1]*100;mk.style.left=(100+Math.cos(a)*d)+'px';mk.style.top=(100+Math.sin(a)*d)+'px';mk.style.background=c;
+    if(!pop.hidden&&!P.drawn){drawWheel();P.drawn=true}};
+  const set=(c,fromWheel)=>{st[key]=c.toUpperCase();P.sync(fromWheel);build()};
+  box.querySelectorAll('.sw').forEach(b=>b.addEventListener('click',()=>set(b.dataset.c)));
+  wb.addEventListener('click',()=>{pop.hidden=!pop.hidden;wb.setAttribute('aria-expanded',!pop.hidden);P.sync()});
+  hex.addEventListener('input',()=>{let v=hex.value.trim().replace(/^#/,'');
+    if(/^[0-9a-f]{3}$/i.test(v))v=v.split('').map(x=>x+x).join('');
+    if(/^[0-9a-f]{6}$/i.test(v))set('#'+v);else hex.parentElement.classList.add('bad')});
+  hex.addEventListener('blur',()=>{hex.value=st[key].slice(1);hex.parentElement.classList.remove('bad')});
+  function pick(e){const b=ww.getBoundingClientRect(),dx=e.clientX-b.left-100,dy=e.clientY-b.top-100;
+    let h=Math.atan2(dy,dx)*180/Math.PI;if(h<0)h+=360;P.hsv=[h,Math.min(Math.hypot(dx,dy)/100,1),P.hsv[2]||1];
+    set(rgb2hex(...hsv2rgb(...P.hsv)),true)}
+  ww.addEventListener('pointerdown',e=>{ww.setPointerCapture(e.pointerId);pick(e)});
+  ww.addEventListener('pointermove',e=>{if(ww.hasPointerCapture(e.pointerId))pick(e)});
+  val.addEventListener('input',()=>{P.hsv[2]=val.value/100;set(rgb2hex(...hsv2rgb(...P.hsv)),true)});
+  pickers[key]=P;P.sync();
+}
+
+/* ---------- treść kodu ---------- */
+function tabs(){$('tabs').innerHTML=Object.entries(T).map(([k,t])=>`<button type="button" data-t="${k}" aria-pressed="${k===st.type}">${t.n}</button>`).join('')}
+function form(){
+  const v=st.vals[st.type]||{};
+  let h=T[st.type].f.map(([id,lab,kind,ph])=>{const fid='f_'+st.type+'_'+id;
+    return `<div><label for="${fid}">${lab}</label><input type="${kind}" id="${fid}" data-k="${id}" placeholder="${esc(ph)}" value="${esc(v[id]??'')}"></div>`});
+  if(st.type==='vcard')h=[`<div class="row">${h.slice(0,4).join('')}</div>`,`<div class="row">${h.slice(4,6).join('')}</div>`,...h.slice(6),'<p class="hint">Po zeskanowaniu telefon zaproponuje dodanie kontaktu.</p>'];
+  $('form').innerHTML=h.join('');
+}
+function sizes(){$('sizes').innerHTML=SIZES.map(s=>`<button type="button" data-s="${s}" aria-pressed="${s===st.size}">${s}×${s}</button>`).join('');$('pngInfo').textContent=`${st.size}×${st.size} px`}
+const vesc=s=>String(s||'').replace(/([\\;,])/g,'\\$1').replace(/\n/g,'\\n');
+function payloadOf(type,v){
+  v=v||{};
+  if(type==='url'){let u=(v.url||'').trim();if(u&&!/^[a-z][a-z0-9+.-]*:/i.test(u))u='https://'+u;return u}
+  if(!v.fn&&!v.ln&&!v.org)return '';
+  const L=['BEGIN:VCARD','VERSION:3.0',`N:${vesc(v.ln)};${vesc(v.fn)};;;`,`FN:${vesc([v.fn,v.ln].filter(Boolean).join(' ')||v.org)}`];
+  if(v.org)L.push('ORG:'+vesc(v.org));if(v.title)L.push('TITLE:'+vesc(v.title));
+  if(v.tel)L.push('TEL;TYPE=CELL:'+v.tel.trim());if(v.email)L.push('EMAIL:'+v.email.trim());
+  if(v.web)L.push('URL:'+v.web.trim());
+  L.push('END:VCARD');return L.join('\r\n');
+}
+function summaryOf(type,v){v=v||{};return type==='url'?payloadOf(type,v):[[v.fn,v.ln].filter(Boolean).join(' '),v.org].filter(Boolean).join(' · ')}
+function defaultName(type,v){v=v||{};if(type==='url'){try{return new URL(payloadOf(type,v)).hostname.replace(/^www\./,'')}catch(e){return 'Link'}}
+  return 'Wizytówka '+([v.fn,v.ln].filter(Boolean).join(' ')||v.org||'')}
+
+/* ---------- rysowanie kodu ---------- */
+function makeQR(data){
+  if(!data||typeof qrcode==='undefined')return null;
+  try{qrcode.stringToBytes=qrcode.stringToBytesFuncs['UTF-8'];const qr=qrcode(0,'M');qr.addData(data,'Byte');qr.make();return{qr,n:qr.getModuleCount()}}catch(e){return null}
+}
+function drawCanvas(q,fg,bg,S){const {qr,n}=q,m=4,N=n+2*m,cv=document.createElement('canvas');cv.width=cv.height=S;
+  const x=cv.getContext('2d'),k=S/N;x.fillStyle=bg;x.fillRect(0,0,S,S);x.fillStyle=fg;
+  for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(qr.isDark(r,c)){const x0=Math.round((c+m)*k),y0=Math.round((r+m)*k);x.fillRect(x0,y0,Math.round((c+m+1)*k)-x0,Math.round((r+m+1)*k)-y0)}
+  return cv}
+function svgOf(q,fg,bg){const {qr,n}=q,N=n+8;let d='';
+  for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(qr.isDark(r,c))d+=`M${c+4} ${r+4}h1v1h-1z`;
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1000" viewBox="0 0 ${N} ${N}" shape-rendering="crispEdges"><rect width="${N}" height="${N}" fill="${bg}"/><path d="${d}" fill="${fg}"/></svg>`}
+
+const DEF_MSG='Kod możesz też zapisać, klikając go prawym przyciskiem (na telefonie: przytrzymaj).';
+function build(){
+  const data=payloadOf(st.type,st.vals[st.type]),box=$('qrbox'),btn=['dlPng','dlSvg','saveBtn','saveNew'];
+  store.set('qrgen2',st);
+  const w=$('msg');
+  if(contrast(st.fg,st.bg)<3){w.className='hint warn';w.textContent='Za mały kontrast między kodem a tłem. Skanery mogą go nie odczytać.'}
+  else if(lum(st.fg)>lum(st.bg)){w.className='hint warn';w.textContent='Jasny kod na ciemnym tle: część skanerów go nie odczyta.'}
+  else if(w.classList.contains('warn')){w.className='';w.textContent=DEF_MSG}
+  $('codeName').placeholder=data?defaultName(st.type,st.vals[st.type]):'np. Ulotka – wiosna 2027';
+  qrData=null;lastSvg='';
+  if(!data){box.innerHTML='<div class="empty">Wpisz treść, a kod pojawi się tutaj.</div>';$('info').textContent='—';$('len').textContent='';btn.forEach(b=>$(b).disabled=true);return}
+  if(typeof qrcode==='undefined'){box.innerHTML='<div class="empty">Nie udało się wczytać biblioteki QR. Sprawdź połączenie z internetem.</div>';return}
+  const q=makeQR(data);
+  if(!q){box.innerHTML='<div class="empty">Za dużo treści na jeden kod. Skróć tekst.</div>';btn.forEach(b=>$(b).disabled=true);$('info').textContent='Przekroczono pojemność';return}
+  qrData=q;lastSvg=svgOf(q,st.fg,st.bg);
+  box.style.background=st.bg;box.innerHTML=`<img alt="Podgląd kodu QR" src="${drawCanvas(q,st.fg,st.bg,600).toDataURL('image/png')}">`;
+  $('info').textContent=`${q.n}×${q.n} modułów`;
+  $('len').textContent=`${new TextEncoder().encode(data).length} bajtów`;
+  btn.forEach(b=>$(b).disabled=false);
+}
+
+/* ---------- pobieranie ---------- */
+function download(blob,name){const a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
+const slug=s=>(s||'kod').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/ł/g,'l').replace(/Ł/g,'L').replace(/[^a-zA-Z0-9]+/g,'-').replace(/^-|-$/g,'').toLowerCase().slice(0,50)||'kod';
+function dlPng(q,fg,bg,S,base){drawCanvas(q,fg,bg,S).toBlob(b=>b&&download(b,`${base}-${S}px.png`),'image/png')}
+function dlSvg(q,fg,bg,base){download(new Blob([svgOf(q,fg,bg)],{type:'image/svg+xml'}),base+'-1000px.svg')}
+const genBase=()=>'kod-qr-'+slug($('codeName').value.trim()||defaultName(st.type,st.vals[st.type]));
+
+/* ---------- konto: Supabase ---------- */
+const ERR=[[/invalid login credentials/i,'Nieprawidłowy e-mail lub hasło.'],[/email not confirmed/i,'Najpierw potwierdź adres e-mail: kliknij link z wiadomości, którą wysłaliśmy.'],
+  [/already registered|already been registered|user_already_exists/i,'Konto z tym adresem e-mail już istnieje. Zaloguj się.'],[/password should be at least|weak.?password/i,'Hasło jest za słabe. Użyj co najmniej 8 znaków.'],
+  [/rate limit|too many|security purposes/i,'Za dużo prób. Odczekaj chwilę i spróbuj ponownie.'],[/invalid.*email|unable to validate email/i,'Nieprawidłowy adres e-mail.'],
+  [/same.*password|different from the old/i,'Nowe hasło musi różnić się od obecnego.'],[/failed to fetch|network/i,'Brak połączenia z serwerem. Sprawdź internet.'],[/jwt|session/i,'Sesja wygasła. Zaloguj się ponownie.']];
+const plErr=e=>{const m=(e&&(e.message||e.error_description||e.code))||String(e);for(const[r,t]of ERR)if(r.test(m))return t;return 'Coś poszło nie tak: '+m};
+
+if(SUPABASE_URL&&SUPABASE_KEY&&window.supabase){
+  sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+  sb.auth.onAuthStateChange((ev,session)=>{
+    const was=user&&user.id;user=session?session.user:null;authReady=true;
+    renderAcct();
+    if(ev==='PASSWORD_RECOVERY')setTimeout(()=>openAuth('newpass'),0);
+    if(user&&user.id!==was)setTimeout(loadCodes,0);
+    if(!user){codes=[];endEdit();renderCodes()}
+    route();
+  });
+}else{$('cfgWarn').hidden=false;authReady=true}
+
+function nameOf(u){return (u&&u.user_metadata&&u.user_metadata.display_name)||''}
+function renderAcct(){
+  const on=!!user;$('acctIn').hidden=!on;$('acctOut').hidden=on;$('reg').hidden=on;$('regIn').hidden=!on;
+  if(on){$('who').textContent=nameOf(user)||user.email;$('profWho').textContent=(nameOf(user)?nameOf(user)+' · ':'')+user.email;
+    $('pEmail').value=user.email;if(document.activeElement!==$('pName'))$('pName').value=nameOf(user)}
+}
+
+/* ---------- okno logowania / rejestracji ---------- */
+const AM={login:['Zaloguj się','Zaloguj się, aby zobaczyć swoje kody.','Zaloguj się'],register:['Załóż konto','Zapisuj kody i wracaj do nich z każdego urządzenia.','Załóż konto'],
+  forgot:['Reset hasła','Podaj e-mail konta. Wyślemy link do ustawienia nowego hasła.','Wyślij link'],newpass:['Nowe hasło','Ustaw nowe hasło do swojego konta.','Ustaw hasło']};
+let aMode='login';
+function openAuth(mode,lead){
+  aMode=mode;const [t,l,b]=AM[mode];$('aTitle').textContent=t;$('aLead').textContent=lead||l;$('aSubmit').textContent=b;
+  document.querySelectorAll('#dAuth [data-m]').forEach(e=>e.hidden=!e.dataset.m.split(' ').includes(mode));
+  $('aErr').textContent='';$('aDone').hidden=true;$('fAuth').hidden=false;$('aSubmit').disabled=false;
+  $('aPass').value='';$('aPass2').value='';$('aPass').autocomplete=mode==='login'?'current-password':'new-password';
+  if(!sb){$('fAuth').hidden=true;$('aDone').hidden=false;$('aDone').textContent='Tymczasowo tworzenie konta i zarządzanie profilem jest niedostępne.'}
+  const d=$('dAuth');if(!d.open)d.showModal();
+  setTimeout(()=>{const f=[...d.querySelectorAll('input')].find(i=>!i.closest('[hidden]')&&i.type!=='checkbox');f&&f.focus()},30);
+}
+function doneMsg(t){$('fAuth').hidden=true;const d=$('aDone');d.hidden=false;d.textContent=t;document.querySelectorAll('#dAuth .links [data-m]').forEach(e=>e.hidden=e.dataset.go!=='login')}
+$('fAuth').addEventListener('submit',async e=>{
+  e.preventDefault();if(!sb)return;
+  const em=$('aEmail').value.trim(),pw=$('aPass').value,pw2=$('aPass2').value,err=$('aErr');err.textContent='';
+  if(aMode!=='newpass'&&!/^\S+@\S+\.\S+$/.test(em)){err.textContent='Podaj poprawny adres e-mail.';return}
+  if((aMode==='register'||aMode==='newpass')){if(pw.length<8){err.textContent='Hasło musi mieć co najmniej 8 znaków.';return}if(pw!==pw2){err.textContent='Hasła nie są takie same.';return}}
+  if(aMode==='login'&&!pw){err.textContent='Wpisz hasło.';return}
+  const b=$('aSubmit');b.disabled=true;
+  try{
+    const back=location.origin+location.pathname;
+    if(aMode==='login'){const {error}=await sb.auth.signInWithPassword({email:em,password:pw});if(error)throw error;$('dAuth').close();toast('Zalogowano.')}
+    if(aMode==='register'){const {data,error}=await sb.auth.signUp({email:em,password:pw,options:{data:{display_name:$('aName').value.trim()},emailRedirectTo:back}});if(error)throw error;
+      if(data.session){$('dAuth').close();toast('Konto założone. Witaj!')}
+      else if(data.user&&data.user.identities&&data.user.identities.length===0)throw new Error('already registered');
+      else doneMsg(`Wysłaliśmy wiadomość na adres ${em}. Kliknij link w wiadomości, aby aktywować konto, a potem zaloguj się.`)}
+    if(aMode==='forgot'){const {error}=await sb.auth.resetPasswordForEmail(em,{redirectTo:back});if(error)throw error;
+      doneMsg(`Jeśli konto z adresem ${em} istnieje, wysłaliśmy na nie link do ustawienia nowego hasła.`)}
+    if(aMode==='newpass'){const {error}=await sb.auth.updateUser({password:pw});if(error)throw error;$('dAuth').close();toast('Hasło zostało zmienione.')}
+  }catch(x){err.textContent=plErr(x)}
+  b.disabled=false;
+});
+$('aShow').addEventListener('change',e=>{['aPass','aPass2'].forEach(i=>$(i).type=e.target.checked?'text':'password')});
+document.querySelectorAll('#dAuth [data-go]').forEach(b=>b.addEventListener('click',()=>openAuth(b.dataset.go)));
+document.querySelectorAll('dialog [data-close]').forEach(b=>b.addEventListener('click',()=>b.closest('dialog').close()));
+$('btnLogin').addEventListener('click',()=>openAuth('login'));
+$('btnRegister').addEventListener('click',()=>openAuth('register'));
+$('reg').addEventListener('click',()=>openAuth('register'));
+$('btnLogout').addEventListener('click',async()=>{if(sb)await sb.auth.signOut();location.hash='';toast('Wylogowano.')});
+
+/* ---------- okno potwierdzenia ---------- */
+function ask(title,text,ok,typeWord){return new Promise(res=>{
+  const d=$('dAsk');$('qTitle').textContent=title;$('qText').textContent=text;$('qOk').textContent=ok;
+  $('qTypeBox').hidden=!typeWord;$('qType').value='';$('qOk').disabled=!!typeWord;
+  if(typeWord)$('qTypeLab').textContent=`Aby potwierdzić, wpisz: ${typeWord}`;
+  $('qType').oninput=()=>{$('qOk').disabled=$('qType').value.trim().toUpperCase()!==typeWord};
+  let v=false;$('qOk').onclick=()=>{v=true;d.close()};d.onclose=()=>res(v);d.showModal()})}
+
+/* ---------- zapisane kody ---------- */
+async function loadCodes(){
+  if(!sb||!user)return;
+  $('codes').innerHTML='<div class="emptyBox">Wczytywanie kodów…</div>';
+  const {data,error}=await sb.from('qr_codes').select('*').order('updated_at',{ascending:false});
+  if(error){$('codes').innerHTML=`<div class="emptyBox">Nie udało się wczytać kodów. ${esc(plErr(error))}</div>`;return}
+  codes=data||[];renderCodes();
+}
+const fmtDate=s=>{try{return new Date(s).toLocaleDateString('pl-PL',{day:'numeric',month:'short',year:'numeric'})}catch(e){return ''}};
+function renderCodes(){
+  const q=$('search').value.trim().toLowerCase();
+  const list=codes.filter(c=>!q||(c.name+' '+summaryOf(c.type,c.content)).toLowerCase().includes(q));
+  $('count').textContent=codes.length?`(${codes.length})`:'';
+  if(!codes.length){$('codes').innerHTML='<div class="emptyBox" style="grid-column:1/-1">Nie masz jeszcze zapisanych kodów.<br>Utwórz kod w generatorze i kliknij „Zapisz w moich kodach”.<br><a class="btn pri" href="#">Utwórz pierwszy kod</a></div>';return}
+  if(!list.length){$('codes').innerHTML='<div class="emptyBox" style="grid-column:1/-1">Brak kodów pasujących do wyszukiwania.</div>';return}
+  $('codes').innerHTML=list.map(c=>{const qq=makeQR(payloadOf(c.type,c.content));
+    const img=qq?`<img alt="" src="${drawCanvas(qq,c.fg,c.bg,240).toDataURL('image/png')}">`:'';
+    return `<article class="code" data-id="${esc(c.id)}">
+      <div class="th" style="background:${esc(c.bg)}">${img}</div>
+      <div><h3>${esc(c.name)}</h3><div class="sub"><span class="tag">${esc((T[c.type]||{}).n||c.type)}</span>${esc(summaryOf(c.type,c.content))}</div>
+      <div class="sub">Zmieniono ${esc(fmtDate(c.updated_at))}</div></div>
+      <div class="acts">
+        <button class="btn dark" data-a="edit">Edytuj</button><button class="btn" data-a="rename">Zmień nazwę</button>
+        <button class="btn" data-a="png">PNG ${st.size}</button><button class="btn" data-a="svg">SVG</button>
+        <button class="btn danger" data-a="del" style="grid-column:1/-1">Usuń</button>
+      </div></article>`}).join('');
+}
+$('search').addEventListener('input',renderCodes);
+let renaming=null;
+$('codes').addEventListener('click',async e=>{
+  const b=e.target.closest('button[data-a]');if(!b)return;const c=codes.find(x=>x.id===b.closest('.code').dataset.id);if(!c)return;
+  const a=b.dataset.a,base='kod-qr-'+slug(c.name);
+  if(a==='edit')startEdit(c);
+  if(a==='png'||a==='svg'){const q=makeQR(payloadOf(c.type,c.content));if(!q)return toast('Nie udało się utworzyć kodu.');a==='png'?dlPng(q,c.fg,c.bg,st.size,base):dlSvg(q,c.fg,c.bg,base)}
+  if(a==='rename'){renaming=c;$('rName').value=c.name;$('rErr').textContent='';$('dRename').showModal();$('rName').select()}
+  if(a==='del'){if(!await ask('Usunąć kod?',`Kod „${c.name}” zniknie z Twojego profilu. Pobrane i wydrukowane kopie nadal będą działać.`,'Usuń kod'))return;
+    const {error}=await sb.from('qr_codes').delete().eq('id',c.id);if(error)return toast(plErr(error));
+    codes=codes.filter(x=>x.id!==c.id);if(editing&&editing.id===c.id)endEdit();renderCodes();toast('Kod usunięty.')}
+});
+$('fRename').addEventListener('submit',async e=>{e.preventDefault();const n=$('rName').value.trim();if(!n){$('rErr').textContent='Podaj nazwę.';return}
+  const {data,error}=await sb.from('qr_codes').update({name:n}).eq('id',renaming.id).select().single();
+  if(error){$('rErr').textContent=plErr(error);return}
+  Object.assign(renaming,data);$('dRename').close();renderCodes();if(editing&&editing.id===data.id){editing=data;showEdit()}toast('Nazwa zmieniona.')});
+
+/* ---------- edycja i zapis ---------- */
+function showEdit(){const on=!!editing;$('editBar').hidden=!on;$('saveNew').hidden=!on;
+  $('saveBtn').textContent=on?'Zapisz zmiany':'Zapisz w moich kodach';if(on)$('editTxt').textContent=`Edytujesz: ${editing.name}`}
+function startEdit(c){
+  editing=c;st.type=T[c.type]?c.type:'url';st.vals[st.type]={...(c.content||{})};st.fg=c.fg;st.bg=c.bg;
+  pickers.fg.sync();pickers.bg.sync();$('codeName').value=c.name;
+  tabs();form();build();showEdit();location.hash='';scrollTo(0,0);
+}
+function endEdit(){editing=null;showEdit()}
+$('cancelEdit').addEventListener('click',()=>{endEdit();$('codeName').value='';toast('Zakończono edycję. Nowe zapisy utworzą nowy kod.')});
+async function save(asNew){
+  if(!sb){openAuth('register');return}
+  if(!user){openAuth('register','Załóż darmowe konto, aby zapisywać kody i wracać do nich później.');return}
+  if(!qrData)return;
+  const rec={name:$('codeName').value.trim()||defaultName(st.type,st.vals[st.type]),type:st.type,content:st.vals[st.type]||{},fg:st.fg,bg:st.bg};
+  const btn=asNew?$('saveNew'):$('saveBtn');btn.disabled=true;
+  const r=(!asNew&&editing)?await sb.from('qr_codes').update(rec).eq('id',editing.id).select().single()
+                           :await sb.from('qr_codes').insert(rec).select().single();
+  btn.disabled=false;
+  if(r.error)return toast(plErr(r.error));
+  const i=codes.findIndex(x=>x.id===r.data.id);if(i>=0)codes.splice(i,1);codes.unshift(r.data);renderCodes();
+  editing=r.data;showEdit();$('codeName').value=r.data.name;
+  toast(asNew||i<0?'Zapisano w Twoich kodach.':'Zmiany zapisane.');
+}
+$('saveBtn').addEventListener('click',()=>save(false));
+$('saveNew').addEventListener('click',()=>save(true));
+
+/* ---------- ustawienia konta ---------- */
+const fmsg=(id,t,ok)=>{const e=$(id);e.textContent=t;e.className='fmsg '+(ok?'ok':'err')};
+$('fName').addEventListener('submit',async e=>{e.preventDefault();
+  const {data,error}=await sb.auth.updateUser({data:{display_name:$('pName').value.trim()}});
+  if(error)return fmsg('mName',plErr(error));user=data.user;renderAcct();fmsg('mName','Zapisano.',true)});
+$('fPass').addEventListener('submit',async e=>{e.preventDefault();const a=$('pPass1').value,b=$('pPass2').value;
+  if(a.length<8)return fmsg('mPass','Hasło musi mieć co najmniej 8 znaków.');if(a!==b)return fmsg('mPass','Hasła nie są takie same.');
+  const {error}=await sb.auth.updateUser({password:a});if(error)return fmsg('mPass',plErr(error));
+  $('pPass1').value=$('pPass2').value='';fmsg('mPass','Hasło zostało zmienione.',true)});
+$('delAcct').addEventListener('click',async()=>{
+  if(!await ask('Usunąć konto?','Konto i wszystkie zapisane kody zostaną trwale usunięte. Tej operacji nie można cofnąć.','Usuń konto na zawsze','USUŃ'))return;
+  const {error}=await sb.rpc('delete_user');if(error)return fmsg('mDel',plErr(error));
+  await sb.auth.signOut();location.hash='';toast('Konto zostało usunięte.')});
+
+/* ---------- widoki ---------- */
+function route(){
+  const prof=location.hash==='#profil';
+  if(prof&&authReady&&!user){history.replaceState(null,'',location.pathname);openAuth('login','Zaloguj się, aby zobaczyć swój profil i zapisane kody.');return route()}
+  $('vGen').hidden=prof;$('vProf').hidden=!prof;
+  document.title=prof?'Mój profil – Generator QR':'Generuj kod QR';
+  if(prof)renderCodes();
+}
+addEventListener('hashchange',()=>{route();scrollTo(0,0)});
+$('newCode').addEventListener('click',()=>{endEdit();$('codeName').value=''});
+
+/* ---------- start ---------- */
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.type=b.dataset.t;tabs();form();build()});
+$('form').addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;(st.vals[st.type]=st.vals[st.type]||{})[k]=e.target.value;build()});
+$('form').addEventListener('submit',e=>e.preventDefault());
+$('sizes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.size=+b.dataset.s;sizes();store.set('qrgen2',st);renderCodes()});
+$('dlPng').addEventListener('click',()=>qrData&&dlPng(qrData,st.fg,st.bg,st.size,genBase()));
+$('dlSvg').addEventListener('click',()=>qrData&&dlSvg(qrData,st.fg,st.bg,genBase()));
+makePicker('fg','Kolor kodu');makePicker('bg','Kolor tła');
+tabs();form();sizes();build();renderAcct();showEdit();route();
+}
+</script>
+</body>
+</html>
