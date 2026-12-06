@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Przelicznik walut NBP · MJW Tools</title>
+<style>
+/* VOICE: rzeczowe narzędzie finansowe, spokojne i czytelne
+   IDEA: kantorowa tablica kursów: duży wynik, a pod nim zawsze data i numer tabeli NBP
+   PICTURE: karta przelicznika z dużym wynikiem na żywo
+   COLOUR and TYPE: identyfikacja MJW (biel/czerń, pomarańcz tylko na klikalnym); Chump Change + Caviar Dreams
+   LAYOUT: jedna kolumna do 760 px, wynik nad listą kursów */
+@font-face{font-family:"Chump Change";src:local("Chump Change"),local("ChumpChange"),url("../fonts/ChumpChange.woff2") format("woff2"),url("../fonts/ChumpChange.ttf") format("truetype");font-weight:400;font-display:swap}
+@font-face{font-family:"Caviar Dreams";src:local("Caviar Dreams"),local("CaviarDreams"),url("../fonts/CaviarDreams.woff2") format("woff2"),url("../fonts/CaviarDreams.ttf") format("truetype");font-weight:400;font-display:swap}
+@font-face{font-family:"Caviar Dreams";src:local("Caviar Dreams Bold"),local("CaviarDreams-Bold"),url("../fonts/CaviarDreams_Bold.woff2") format("woff2"),url("../fonts/CaviarDreams_Bold.ttf") format("truetype");font-weight:700;font-display:swap}
+:root{color-scheme:light dark;--or:#FCBA63;--orInk:#1A1206;--orTint:light-dark(#FFF4E6,#2E2416);--bg:light-dark(#F4F4F1,#121413);--card:light-dark(#FFFFFF,#1C1F1E);--ink:light-dark(#111111,#EEF0EE);--mute:light-dark(#5D635F,#9AA29D);--line:light-dark(#DCDDD8,#2E3331);--warn:light-dark(#B42318,#FF8A7A);--disp:"Chump Change",Impact,"Arial Black",sans-serif;--txt:"Caviar Dreams","Century Gothic","Avenir Next",system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--txt);overflow-x:clip}
+h1{font-family:var(--disp);font-weight:400;letter-spacing:.02em;line-height:1.05;margin:0}
+h2,h3,label,th{font-family:var(--txt);font-weight:700}
+a{color:var(--or);font-weight:700;text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:2px solid var(--or);background:transparent;color:inherit;font:700 16px var(--txt);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn:hover{background:var(--orTint)}.btn.pri{background:var(--or);color:var(--orInk)}.btn.pri:hover{filter:brightness(.95)}
+input,select{font:16px var(--txt);min-height:44px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:inherit;width:100%}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:clamp(16px,2.4vw,26px)}
+.logo{height:34px;width:auto;display:block}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .logo{filter:invert(1)}}:root[data-theme=dark] .logo{filter:invert(1)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.wrap{max-width:760px;margin:0 auto;padding:0 max(4vw,16px)}
+.mute{color:var(--mute)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+
+<style>
+.top{border-bottom:1px solid var(--line);background:var(--card)}
+.top .wrap{display:flex;align-items:center;gap:14px;min-height:64px}
+.brand{font-family:var(--disp);font-size:22px;letter-spacing:.02em;line-height:1}
+.hero{padding-block:clamp(24px,4vw,44px) 18px}
+.hero h1{font-size:clamp(38px,7vw,58px)}
+.hero p{margin:10px 0 0;max-width:60ch}
+</style>
+<header class="top"><div class="wrap">
+  <img class="logo" alt="MJW" src="data:image/png;base64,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">
+  <span class="brand">WALUTY</span>
+</div></header>
+<div class="wrap hero">
+  <h1>PRZELICZ WALUTĘ</h1>
+  <p class="mute">Kursy pobierane z Narodowego Banku Polskiego.<br>Pod wynikiem zawsze widać, z którego dnia pochodzi kurs.</p>
+</div>
+
+<style>
+.conv{box-shadow:0 10px 30px -18px rgba(0,0,0,.35);border-radius:20px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:16px;align-items:start}
+.side{display:grid;gap:10px}
+.f label,.side>label{display:block;font-size:14px;margin-bottom:-4px}
+.big{font-size:clamp(22px,4vw,30px);font-weight:700;padding:10px 14px;min-height:60px;border-radius:10px;border:1px solid var(--line);background:var(--bg);width:100%;font-variant-numeric:tabular-nums}
+.out{display:flex;align-items:center;overflow-wrap:anywhere;line-height:1.15}
+.out.res-ok{background:var(--card);border-width:2px}
+.swap{width:48px;height:44px;padding:0;font-size:20px;margin-top:38px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips .btn{min-height:36px;padding:0 12px;font-size:14px;border-radius:999px}
+.chips .btn[aria-pressed=true]{background:var(--or);color:var(--orInk)}
+.opts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:16px;align-items:end}
+.res{margin-top:20px;padding-top:18px;border-top:1px solid var(--line)}
+.big small{font-size:.6em;color:var(--mute);font-weight:700;margin-left:8px}
+.rates{display:flex;flex-wrap:wrap;gap:4px 20px;color:var(--mute);font-size:15px}
+.rates b{color:var(--ink);white-space:nowrap}
+.info{margin-top:16px;background:var(--orTint);border-radius:12px;padding:12px 14px;font-size:15px}
+.info strong{font-weight:700}
+.info p{margin:0}.info p+p{margin-top:6px}
+.err{color:var(--warn);font-weight:700}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+@media(max-width:600px){.row{grid-template-columns:minmax(0,1fr)}.swap{margin:0 auto;transform:rotate(90deg)}.opts{grid-template-columns:minmax(0,1fr)}}
+</style>
+<main class="wrap">
+<section class="card conv" aria-label="Przelicznik">
+  <div class="row">
+    <div class="side">
+      <label for="amount">Kwota</label>
+      <input class="big" id="amount" type="text" inputmode="decimal" autocomplete="off" value="100">
+      <select id="from" aria-label="Waluta kwoty"></select>
+      <div class="chips" id="chipsFrom" aria-label="Podstawowe waluty kwoty"></div>
+    </div>
+    <button class="btn swap" id="swap" type="button" title="Zamień waluty" aria-label="Zamień waluty">⇄</button>
+    <div class="side">
+      <label id="outLbl">Wynik</label>
+      <output class="big out" id="outBig" aria-labelledby="outLbl" aria-live="polite">…</output>
+      <select id="to" aria-label="Waluta wyniku"></select>
+      <div class="chips" id="chipsTo" aria-label="Podstawowe waluty wyniku"></div>
+    </div>
+  </div>
+  <div class="opts">
+    <div class="f"><label for="date">Kurs na dzień</label><input id="date" type="date" min="2002-01-02"></div>
+  </div>
+
+  <div class="res" aria-live="polite">
+    <div class="rates" id="outRates"></div>
+    <div class="info" id="outInfo" hidden></div>
+    <div class="acts">
+      <button class="btn pri" id="copy" type="button">Kopiuj wynik</button>
+      <button class="btn" id="today" type="button">Najnowszy kurs</button>
+    </div>
+  </div>
+</section>
+</main>
+
+<style>
+footer.wrap{padding-block:28px 40px}
+.more summary{list-style:none;display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border:2px solid var(--or);border-radius:999px;font:700 13px var(--txt);letter-spacing:.04em;cursor:pointer;user-select:none}
+.more summary::-webkit-details-marker{display:none}
+.more summary:hover,.more[open] summary{background:var(--orTint)}
+.more p{margin:12px 0 0;font-size:14px;max-width:70ch}
+</style>
+<footer class="wrap"><details class="more">
+  <summary>INFO</summary>
+  <p class="mute">Źródło: <a href="https://api.nbp.pl/" target="_blank" rel="noopener">API Narodowego Banku Polskiego</a> (średnie kursy walut, tabela A).</p>
+  <p class="mute">Kursy średnie mają charakter informacyjny; banki i kantory stosują własne kursy kupna i sprzedaży. Tabela A jest publikowana w dni robocze ok. 11:45–12:15. W weekendy i święta obowiązuje ostatni opublikowany kurs.</p>
+</details></footer>
+
+<script>
+{
+/* Adres API. Jeśli przeglądarka zablokuje zapytania (CORS), można tu wpisać adres własnego proxy na serwerze MJW Tools. */
+const API = 'https://api.nbp.pl/api/exchangerates/tables/';
+const POPULAR = ['PLN','EUR','USD','GBP'];
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DAYS = ['niedziela','poniedziałek','wtorek','środa','czwartek','piątek','sobota'];
+const MONTHS = ['stycznia','lutego','marca','kwietnia','maja','czerwca','lipca','sierpnia','września','października','listopada','grudnia'];
+
+const pad = n => String(n).padStart(2,'0');
+const ymd = d => d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parseYmd = s => { const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d); };
+const todayStr = () => ymd(new Date());
+const longDate = s => { const d = parseYmd(s); return d.getDate()+' '+MONTHS[d.getMonth()]+' '+d.getFullYear()+' ('+DAYS[d.getDay()]+')'; };
+const shortDate = s => { const d = parseYmd(s); return pad(d.getDate())+'.'+pad(d.getMonth()+1)+'.'+d.getFullYear(); };
+const addDays = (s, n) => { const d = parseYmd(s); d.setDate(d.getDate()+n); return ymd(d); };
+
+const fmtMoney = v => v.toLocaleString('pl-PL', {minimumFractionDigits:2, maximumFractionDigits: Math.abs(v) < 1 && v !== 0 ? 6 : 2});
+const fmtRate = v => v.toLocaleString('pl-PL', {minimumFractionDigits:4, maximumFractionDigits:6});
+const parseAmt = s => { const t = String(s).replace(/\s/g,'').replace(',', '.'); if (t === '') return NaN; return Number(t); };
+
+const store = { get(k){ try { return JSON.parse(localStorage.getItem('mjw-fx-'+k)); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem('mjw-fx-'+k, JSON.stringify(v)); } catch(e){} } };
+
+const state = {
+  amount: store.get('amount') ?? '100',
+  from: store.get('from') || 'EUR',
+  to: store.get('to') || 'PLN',
+  date: todayStr(),
+  rates: null,
+  tables: {},
+  error: null
+};
+
+/* Pobiera ostatnią tabelę opublikowaną nie później niż w dniu `date`.
+   NBP nie publikuje kursów w weekendy i święta, więc pytamy o przedział i bierzemy ostatnią tabelę. */
+const cache = {};
+async function fetchTable(letter, date){
+  const key = letter + date;
+  if (cache[key]) return cache[key];
+  const isToday = date === todayStr();
+  const back = letter === 'B' ? 21 : 14;
+  const url = isToday ? API + letter + '/last/1/?format=json'
+                      : API + letter + '/' + addDays(date, -back) + '/' + date + '/?format=json';
+  const p = fetch(url).then(r => {
+    if (r.status === 404) throw new Error('Brak tabeli ' + letter + ' NBP w okresie przed ' + shortDate(date) + '.');
+    if (!r.ok) throw new Error('NBP odpowiedział błędem ' + r.status + '.');
+    return r.json();
+  }).then(arr => arr[arr.length - 1]);
+  cache[key] = p;
+  p.catch(() => delete cache[key]);
+  return p;
+}
+
+let reqId = 0;
+async function load(){
+  const my = ++reqId;
+  $('outBig').innerHTML = '<span class="mute" style="font-size:16px;font-weight:400">Wczytuję kursy NBP…</span>';
+  try {
+    const jobs = [fetchTable('A', state.date)];
+    const tabs = await Promise.all(jobs);
+    if (my !== reqId) return;
+    const rates = { PLN: { code:'PLN', currency:'złoty polski', mid:1, table:null } };
+    state.tables = {};
+    for (const t of tabs){
+      state.tables[t.table] = t;
+      for (const r of t.rates){
+        if (rates[r.code] && rates[r.code].table === 'A') continue;
+        rates[r.code] = { code:r.code, currency:r.currency, mid:r.mid, table:t.table };
+      }
+    }
+    state.rates = rates; state.error = null;
+    if (!rates[state.from]) state.from = 'EUR';
+    if (!rates[state.to]) state.to = 'PLN';
+    fillSelects();
+  } catch(e){
+    if (my !== reqId) return;
+    state.error = (e instanceof TypeError)
+      ? 'Nie udało się połączyć z API NBP. Sprawdź połączenie z internetem albo ustawienia serwera (CORS).'
+      : e.message;
+  }
+  render();
+}
+
+function opts(sel){
+  const list = Object.values(state.rates).sort((a,b) => (POPULAR.indexOf(a.code)+1||99) - (POPULAR.indexOf(b.code)+1||99) || a.code.localeCompare(b.code));
+  return list.map(r => '<option value="'+esc(r.code)+'"'+(r.code===sel?' selected':'')+'>'+esc(r.code)+' · '+esc(r.currency)+'</option>').join('');
+}
+function fillSelects(){ $('from').innerHTML = opts(state.from); $('to').innerHTML = opts(state.to); }
+
+function renderChips(){
+  const html = sel => POPULAR.map(c => '<button type="button" class="btn" data-c="'+c+'" aria-pressed="'+(c===sel)+'">'+c+'</button>').join('');
+  $('chipsFrom').innerHTML = html(state.from);
+  $('chipsTo').innerHTML = html(state.to);
+}
+
+function tableLine(t){
+  return 'tabela <strong>'+esc(t.no)+'</strong> z dnia <strong>'+esc(longDate(t.effectiveDate))+'</strong>';
+}
+
+function render(){
+  renderChips();
+  const info = $('outInfo');
+  if (state.error){
+    $('outBig').innerHTML = '<span class="err">Brak kursów</span>';
+    $('outBig').classList.remove('res-ok');
+    $('outRates').textContent = '';
+    info.hidden = false; info.innerHTML = '<p class="err">'+esc(state.error)+'</p>';
+    return;
+  }
+  if (!state.rates) return;
+  const a = parseAmt(state.amount);
+  const f = state.rates[state.from], t = state.rates[state.to];
+  const rate = f.mid / t.mid;
+  if (!isFinite(a)){
+    $('outBig').innerHTML = '<span class="err" style="font-size:16px">Wpisz kwotę, np. 250 albo 99,90</span>';
+    $('outBig').classList.remove('res-ok');
+  } else {
+    $('outBig').innerHTML = esc(fmtMoney(a * rate)) + '<small>' + esc(t.code) + '</small>';
+    $('outBig').classList.add('res-ok');
+  }
+  $('outRates').innerHTML = f.code === t.code ? '' :
+    '<span>1 '+esc(f.code)+' = <b>'+esc(fmtRate(rate))+' '+esc(t.code)+'</b></span>' +
+    '<span>1 '+esc(t.code)+' = <b>'+esc(fmtRate(1/rate))+' '+esc(f.code)+'</b></span>';
+
+  /* informacja, z którego dnia jest kurs */
+  const used = [...new Set([f.table, t.table].filter(Boolean))];
+  if (!used.length) used.push('A');
+  const lines = used.map(L => state.tables[L]).filter(Boolean);
+  let html = '<p>Kurs średni NBP: ' + lines.map(tableLine).join('; ') + '.</p>';
+  const asked = state.date;
+  const older = lines.filter(x => x.effectiveDate !== asked);
+  if (older.length){
+    const isToday = asked === todayStr();
+    const d = parseYmd(asked).getDay();
+    let why;
+    if (isToday) why = 'Dzisiejsza tabela nie została jeszcze opublikowana albo dziś NBP nie publikuje kursów, więc pokazuję ostatni dostępny kurs.';
+    else if (d === 0 || d === 6) why = 'Wybrany dzień ('+shortDate(asked)+') to weekend, a NBP nie publikuje wtedy kursów. Użyto ostatniego kursu sprzed tej daty.';
+    else why = 'Na wybrany dzień ('+shortDate(asked)+') nie ma tabeli'+' (prawdopodobnie dzień wolny)'+'. Użyto ostatniego kursu sprzed tej daty.';
+    html += '<p class="mute" style="color:inherit;opacity:.85">' + esc(why) + '</p>';
+  }
+  info.hidden = false; info.innerHTML = html;
+  $('today').hidden = asked === todayStr();
+}
+
+function save(){ store.set('amount', state.amount); store.set('from', state.from); store.set('to', state.to); }
+
+/* zdarzenia */
+$('amount').value = state.amount;
+$('date').value = state.date; $('date').max = todayStr();
+$('amount').addEventListener('input', e => { state.amount = e.target.value; save(); render(); });
+$('from').addEventListener('change', e => { state.from = e.target.value; save(); render(); });
+$('to').addEventListener('change', e => { state.to = e.target.value; save(); render(); });
+$('swap').addEventListener('click', () => { [state.from, state.to] = [state.to, state.from]; fillSelects(); save(); render(); });
+function pick(side, c){
+  const other = side === 'from' ? 'to' : 'from';
+  if (c === state[other]) state[other] = state[side];
+  state[side] = c; fillSelects(); save(); render();
+}
+$('chipsFrom').addEventListener('click', e => { const b = e.target.closest('button[data-c]'); if (b && state.rates) pick('from', b.dataset.c); });
+$('chipsTo').addEventListener('click', e => { const b = e.target.closest('button[data-c]'); if (b && state.rates) pick('to', b.dataset.c); });
+$('date').addEventListener('change', e => { const v = e.target.value; if (!v) return; state.date = v > todayStr() ? todayStr() : v; e.target.value = state.date; load(); });
+$('today').addEventListener('click', () => { state.date = todayStr(); $('date').value = state.date; load(); });
+$('copy').addEventListener('click', async () => {
+  if (!state.rates) return;
+  const a = parseAmt(state.amount); if (!isFinite(a)) return;
+  const f = state.rates[state.from], t = state.rates[state.to];
+  const tabs = [...new Set([f.table, t.table].filter(Boolean))].map(L => state.tables[L]).filter(Boolean);
+  const txt = fmtMoney(a)+' '+f.code+' = '+fmtMoney(a*f.mid/t.mid)+' '+t.code+' (kurs średni NBP, '+(tabs.length?tabs:[state.tables.A]).map(x => 'tabela '+x.no+' z '+shortDate(x.effectiveDate)).join(', ')+')';
+  const btn = $('copy');
+  try { await navigator.clipboard.writeText(txt); btn.textContent = 'Skopiowano'; }
+  catch(e){ btn.textContent = 'Nie udało się skopiować'; }
+  setTimeout(() => btn.textContent = 'Kopiuj wynik', 1600);
+});
+
+renderChips();
+load();
+}
+</script>
+</body>
+</html>
