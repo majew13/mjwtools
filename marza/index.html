@@ -33,9 +33,9 @@ a{color:var(--or);font-weight:700;text-decoration:underline;text-underline-offse
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .logo{filter:invert(1)}}
 .top .name{font:400 24px/1 var(--disp);letter-spacing:.02em}
 .wrap{max-width:1180px;margin:0 auto;padding:clamp(22px,4vw,48px) max(4vw,16px)}
-.head{margin-bottom:22px;text-align:center}
+.head{margin-bottom:clamp(20px,3vw,32px);text-align:center}
 .head h1{font-size:clamp(38px,6vw,60px)}
-.head p{margin:8px 0 0;color:var(--mute);max-width:62ch}
+.head p{margin:10px auto 0;color:var(--mute);max-width:62ch;font-size:17px}
 </style>
 <style>
 .mjwtop{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:64px;padding:12px max(4vw,16px);background:var(--card);border-bottom:1px solid var(--line)}
@@ -57,6 +57,7 @@ a{color:var(--or);font-weight:700;text-decoration:underline;text-underline-offse
 <main class="wrap">
 <div class="head">
   <h1>Kalkuluj marżę</h1>
+  <p>Policz marżę wpisując własne wartości.</p>
 </div>
 
 <style>
