@@ -150,13 +150,15 @@ main{flex:1;width:100%;max-width:1120px;margin:0 auto;padding:clamp(28px,5vw,64p
 .mvb:disabled{opacity:.35;cursor:not-allowed}
 .editing .mv{display:flex}
 .editing .fav{display:none}
-.editing .toolw{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
-.editing .toolw .tool{cursor:grab;outline:2px dashed var(--orInk);outline-offset:-8px;animation:wig .5s ease-in-out infinite alternate}
-.editing .toolw:nth-child(2n) .tool{animation-delay:-.25s}
-@keyframes wig{from{transform:rotate(-.6deg)}to{transform:rotate(.6deg)}}
-.editing .toolw.drag{z-index:5}
-.editing .toolw.drag .tool{animation:none;transform:scale(1.04);box-shadow:0 24px 50px -20px rgb(0 0 0/.55);cursor:grabbing}
+.editing .toolw{touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.editing .toolw .tool{cursor:grab;outline:2px dashed var(--orInk);outline-offset:-8px}
 .editing .tool:hover{transform:none}
+.editing .toolw.ph{border-radius:20px;background:var(--orTint);outline:2px dashed var(--or);outline-offset:-2px}
+.editing .toolw.ph>*{visibility:hidden}
+.dragging,.dragging *{cursor:grabbing!important}
+.ghost{position:fixed;z-index:50;pointer-events:none;margin:0;display:grid}
+.ghost .tool{transform:rotate(1.5deg) scale(1.03);box-shadow:0 28px 60px -20px rgb(0 0 0/.55);outline:2px dashed var(--orInk);outline-offset:-8px}
+.ghost .fav,.ghost .mv{display:none!important}
 @media(max-width:600px){.mvb svg{transform:rotate(90deg)}.arrhint{flex-basis:100%;order:2}}
 .tool.off{background:var(--card);border:2px dashed var(--line);color:var(--mute);box-shadow:none;cursor:not-allowed}
 .tool.off:hover{transform:none;box-shadow:none}
@@ -437,21 +439,53 @@ grid.addEventListener('click',e=>{
     flip(()=>{if(j<i)grid.insertBefore(w,ws[j]);else grid.insertBefore(w,ws[j].nextSibling);updMv()});oset(curOrder());b.focus();return}
   if(e.target.closest('a.tool'))e.preventDefault();
 },true);
+/* przeciąganie: kafel "unosi się" pod kursorem, a w siatce zostaje puste miejsce.
+   Miejsca w siatce są mierzone raz na początku, więc kafle nie skaczą. Na dotyku: przytrzymaj chwilę, potem przeciągnij. */
 let dr=null;
+const isEdit=()=>grid.classList.contains('editing');
 grid.addEventListener('pointerdown',e=>{
-  if(!grid.classList.contains('editing')||e.button>0||e.target.closest('button'))return;
-  const w=e.target.closest('.toolw');if(!w)return;e.preventDefault();
-  dr={w,x:e.clientX,y:e.clientY,moved:false};w.setPointerCapture(e.pointerId);w.classList.add('drag');
+  if(!isEdit()||e.button>0||e.target.closest('button'))return;
+  const w=e.target.closest('.toolw');if(!w)return;
+  const touch=e.pointerType==='touch';if(!touch)e.preventDefault();
+  dr={w,id:e.pointerId,sx:e.clientX,sy:e.clientY,x:e.clientX,y:e.clientY,touch,on:false,t:null};
+  if(touch)dr.t=setTimeout(()=>{if(dr&&!dr.on)dStart()},300);
 });
-grid.addEventListener('pointermove',e=>{
-  if(!dr)return;const dx=e.clientX-dr.x,dy=e.clientY-dr.y;dr.moved=dr.moved||Math.abs(dx)+Math.abs(dy)>4;
-  const over=wraps().find(o=>{if(o===dr.w)return false;const r=o.getBoundingClientRect();return e.clientX>r.left&&e.clientX<r.right&&e.clientY>r.top&&e.clientY<r.bottom});
-  if(over){const ws=wraps(),i=ws.indexOf(dr.w),j=ws.indexOf(over);
-    flip(()=>{grid.insertBefore(dr.w,j<i?over:over.nextSibling)});dr.x=e.clientX;dr.y=e.clientY;dr.w.style.transform='';
-  }else dr.w.style.transform=`translate(${dx}px,${dy}px)`;
+function dStart(){
+  const w=dr.w,r=w.getBoundingClientRect();
+  dr.on=true;dr.ox=dr.sx-r.left;dr.oy=dr.sy-r.top;dr.idx=wraps().indexOf(w);
+  dr.slots=wraps().map(x=>{const b=x.getBoundingClientRect();return{l:b.left+scrollX,t:b.top+scrollY,r:b.right+scrollX,b:b.bottom+scrollY}});
+  const g=w.cloneNode(true);g.classList.add('ghost');g.setAttribute('aria-hidden','true');
+  Object.assign(g.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'});
+  document.body.appendChild(g);dr.g=g;
+  w.classList.add('ph');document.body.classList.add('dragging');
+  if(dr.touch&&navigator.vibrate)try{navigator.vibrate(12)}catch(x){}
+  const loop=()=>{if(!dr||!dr.on)return;const m=70,sp=dr.y<m?-(m-dr.y)/4:dr.y>innerHeight-m?(dr.y-(innerHeight-m))/4:0;if(sp){scrollBy(0,sp);dMove()}requestAnimationFrame(loop)};
+  requestAnimationFrame(loop);
+}
+function dMove(){
+  dr.g.style.left=(dr.x-dr.ox)+'px';dr.g.style.top=(dr.y-dr.oy)+'px';
+  const px=dr.x+scrollX,py=dr.y+scrollY;
+  let k=dr.slots.findIndex(s=>px>=s.l&&px<=s.r&&py>=s.t&&py<=s.b);
+  if(k<0){let best=1e12;dr.slots.forEach((s,i)=>{const d=((s.l+s.r)/2-px)**2+((s.t+s.b)/2-py)**2;if(d<best){best=d;k=i}})}
+  if(k===dr.idx)return;
+  const w=dr.w,others=wraps().filter(o=>o!==w);
+  flip(()=>{grid.insertBefore(w,others[k]||firstSoon())});
+  dr.idx=k;updMv();
+}
+window.addEventListener('pointermove',e=>{
+  if(!dr||e.pointerId!==dr.id)return;dr.x=e.clientX;dr.y=e.clientY;
+  if(!dr.on){const d=Math.hypot(dr.x-dr.sx,dr.y-dr.sy);if(dr.touch){if(d>10){clearTimeout(dr.t);dr=null}return}if(d<6)return;dStart()}
+  dMove();
 });
-const endDrag=()=>{if(!dr)return;dr.w.classList.remove('drag');dr.w.style.transform='';updMv();oset(curOrder());dr=null};
-grid.addEventListener('pointerup',endDrag);grid.addEventListener('pointercancel',endDrag);
+const endDrag=e=>{
+  if(!dr||(e&&e.pointerId!==dr.id))return;clearTimeout(dr.t);
+  if(dr.on){dr.g.remove();dr.w.classList.remove('ph');document.body.classList.remove('dragging');updMv();oset(curOrder())}
+  dr=null;
+};
+window.addEventListener('pointerup',endDrag);window.addEventListener('pointercancel',endDrag);
+document.addEventListener('touchmove',e=>{if(dr&&dr.on)e.preventDefault()},{passive:false});
+grid.addEventListener('contextmenu',e=>{if(isEdit())e.preventDefault()});
+grid.addEventListener('dragstart',e=>{if(isEdit())e.preventDefault()});
 
 }
 </script>
