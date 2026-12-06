@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kalkulator marży MJW</title>
+<style>
+/* VOICE: rzeczowe narzędzie firmowe MJW, czysto i dużo powietrza
+   IDEA: kartka kalkulacji ceny: koszt, zysk, VAT, cena na półce
+   PICTURE: duży wynik marży obok pól + pasek rozkładu ceny
+   COLOUR/TYPE: identyfikacja MJW: czerń, biel, pomarańcz #FCBA63 tylko na klikalnym; Chump Change + Caviar Dreams
+   LAYOUT: pasek z logo, pola po lewej, wynik po prawej; poniżej 760px jedna kolumna */
+@font-face{font-family:"Chump Change";src:local("Chump Change"),local("ChumpChange"),url("../fonts/ChumpChange.woff2") format("woff2"),url("../fonts/ChumpChange.ttf") format("truetype");font-display:swap}
+@font-face{font-family:"Caviar Dreams";src:local("Caviar Dreams"),local("CaviarDreams"),url("../fonts/CaviarDreams.woff2") format("woff2"),url("../fonts/CaviarDreams.ttf") format("truetype");font-weight:400;font-display:swap}
+@font-face{font-family:"Caviar Dreams";src:local("Caviar Dreams Bold"),local("CaviarDreams-Bold"),url("../fonts/CaviarDreams_Bold.woff2") format("woff2"),url("../fonts/CaviarDreams_Bold.ttf") format("truetype");font-weight:700;font-display:swap}
+:root{color-scheme:light dark;--or:#FCBA63;--orInk:#1A1206;--orTint:light-dark(#FFF4E6,#2E2416);--bg:light-dark(#F4F4F1,#121413);--card:light-dark(#FFFFFF,#1C1F1E);--ink:light-dark(#111111,#EEF0EE);--mute:light-dark(#5D635F,#9AA29D);--line:light-dark(#DCDDD8,#2E3331);--warn:light-dark(#B42318,#FF8A7A);--seg1:light-dark(#111111,#EEF0EE);--seg2:light-dark(#8A908C,#7C847F);--disp:"Chump Change",Impact,"Arial Black",sans-serif;--txt:"Caviar Dreams","Century Gothic","Avenir Next",system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--txt);overflow-x:clip}
+h1{font-family:var(--disp);font-weight:400;letter-spacing:.02em;line-height:1.05;margin:0;text-wrap:balance}
+h2,h3,label,th{font-family:var(--txt);font-weight:700}
+a{color:var(--or);font-weight:700;text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--card);border-bottom:1px solid var(--line);padding:14px max(4vw,16px);display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.logo{height:34px;width:auto;display:block}
+:root[data-theme=dark] .logo{filter:invert(1)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .logo{filter:invert(1)}}
+.top .name{font:400 22px/1 var(--disp);letter-spacing:.02em;padding-left:14px;border-left:1px solid var(--line)}
+.wrap{max-width:1180px;margin:0 auto;padding:clamp(22px,4vw,48px) max(4vw,16px)}
+.head{margin-bottom:22px;text-align:center}
+.head h1{font-size:clamp(38px,6vw,60px)}
+.head p{margin:8px 0 0;color:var(--mute);max-width:62ch}
+</style>
+<header class="top">
+  <img class="logo" alt="MW" src="data:image/png;base64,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">
+  <span class="name">KALKULATOR MARŻY</span>
+</header>
+<main class="wrap">
+<div class="head">
+  <h1>Kalkuluj marżę</h1>
+</div>
+
+<style>
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:20px;align-items:start}
+@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:clamp(16px,2.4vw,26px)}
+.card.main{border-radius:20px;box-shadow:0 10px 30px -18px rgb(0 0 0/.25)}
+.card h2{font-size:18px;margin:0 0 14px}
+.tabs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;background:var(--bg);padding:5px;border-radius:12px;margin-bottom:18px}
+.tabs button{min-height:44px;border-radius:9px;border:2px solid transparent;background:transparent;color:inherit;font:700 15px/1.2 var(--txt);cursor:pointer;padding:6px 8px}
+.tabs button:hover{border-color:var(--or)}
+.tabs button[aria-pressed=true]{background:var(--or);color:var(--orInk)}
+.tabs.sm{margin:0;padding:4px;width:max-content}
+.tabs.sm button{min-height:36px;font-size:14px;padding:4px 14px}
+.f{display:grid;gap:6px;margin-bottom:14px}
+.f label{font-size:15px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.in{position:relative}
+input,select{font:16px var(--txt);min-height:44px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:inherit;width:100%}
+.in input{padding-right:46px;text-align:right;font-variant-numeric:tabular-nums}
+.in span{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--mute);pointer-events:none}
+input:focus,select:focus{border-color:var(--or);outline:none;box-shadow:0 0 0 3px var(--orTint)}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.hint{font-size:13px;color:var(--mute);margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:2px solid var(--or);background:transparent;color:inherit;font:700 16px var(--txt);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn:hover{background:var(--orTint)}
+.btn.pri{background:var(--or);color:var(--orInk)}
+.btn.pri:hover{filter:brightness(.95)}
+.chips .btn{min-height:36px;padding:0 12px;font-size:14px}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+.err{color:var(--warn);font-size:14px;margin:4px 0 0;min-height:0}
+</style>
+<div class="grid">
+<section class="card main" aria-label="Dane">
+  <div class="tabs" role="group" aria-label="Co liczysz">
+    <button type="button" data-mode="cena" aria-pressed="true">Znam cenę</button>
+    <button type="button" data-mode="marza" aria-pressed="false">Cena z marży</button>
+    <button type="button" data-mode="narzut" aria-pressed="false">Cena z narzutu</button>
+  </div>
+
+  <div class="row2">
+    <div class="f">
+      <label for="koszt">Koszt zakupu netto</label>
+      <div class="in"><input id="koszt" inputmode="decimal" autocomplete="off"><span>zł</span></div>
+    </div>
+    <div class="f">
+      <label for="dod">Koszty dodatkowe</label>
+      <div class="in"><input id="dod" inputmode="decimal" autocomplete="off" placeholder="0"><span>zł</span></div>
+    </div>
+  </div>
+  <p class="hint" style="margin:-6px 0 14px">Koszty dodatkowe na sztukę: transport, pakowanie, prowizja.</p>
+
+  <div class="f" id="fCena">
+    <label for="cena">Cena sprzedaży
+      <span class="tabs sm" role="group" aria-label="Rodzaj ceny">
+        <button type="button" data-typ="netto" aria-pressed="true">netto</button>
+        <button type="button" data-typ="brutto" aria-pressed="false">brutto</button>
+      </span>
+    </label>
+    <div class="in"><input id="cena" inputmode="decimal" autocomplete="off"><span>zł</span></div>
+  </div>
+
+  <div class="f" id="fProc" hidden>
+    <label for="proc"><span id="procLbl">Marża docelowa</span></label>
+    <div class="in"><input id="proc" inputmode="decimal" autocomplete="off"><span>%</span></div>
+    <div class="chips" id="chips"></div>
+  </div>
+
+  <div class="row2">
+    <div class="f">
+      <label for="vat">Stawka VAT</label>
+      <select id="vat"></select>
+    </div>
+    <div class="f">
+      <label for="ilosc">Ilość</label>
+      <div class="in"><input id="ilosc" inputmode="numeric" autocomplete="off"><span>szt.</span></div>
+    </div>
+  </div>
+  <p class="err" id="err" role="alert"></p>
+  <div class="acts">
+    <button type="button" class="btn pri" id="kopiuj">Kopiuj wynik</button>
+    <button type="button" class="btn" id="wyczysc">Wyczyść</button>
+  </div>
+  <p class="hint" id="info" aria-live="polite" style="margin-top:8px"></p>
+</section>
+
+<style>
+.res .lbl{font-weight:700;font-size:15px;margin:0}
+.big{font:400 clamp(64px,11vw,112px)/1 var(--disp);letter-spacing:.02em;margin:6px 0 2px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.big.neg{color:var(--warn)}
+.sub{color:var(--mute);margin:0 0 18px}
+.bar{display:flex;height:22px;border-radius:6px;overflow:hidden;background:var(--bg);margin:6px 0 8px}
+.bar i{display:block;height:100%;transition:width .35s ease}
+.bar .k{background:var(--seg1)}.bar .z{background:var(--seg2)}.bar .v{background:var(--line)}
+.leg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--mute);margin-bottom:18px}
+.leg b{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+td{padding:9px 0;border-top:1px solid var(--line)}
+td:first-child{font-weight:700}
+td:last-child{text-align:right;white-space:nowrap}
+tr.sum td{font-size:18px}
+.note{font-size:13px;color:var(--mute);margin:14px 0 0}
+</style>
+<section class="card res" aria-label="Wynik" aria-live="polite">
+  <p class="lbl">Marża</p>
+  <div class="big" id="rMarza">–</div>
+  <p class="sub" id="rSub">Wpisz koszt i cenę, aby zobaczyć wynik.</p>
+  <p class="lbl">Z czego składa się cena brutto</p>
+  <div class="bar" aria-hidden="true"><i class="k" id="bK" style="width:0"></i><i class="z" id="bZ" style="width:0"></i><i class="v" id="bV" style="width:0"></i></div>
+  <div class="leg"><span><b style="background:var(--seg1)"></b>koszt</span><span><b style="background:var(--seg2)"></b>zysk</span><span><b style="background:var(--line)"></b>VAT</span></div>
+  <table><tbody id="tab"></tbody></table>
+  <p class="note">Marża to zysk podzielony przez cenę netto. Narzut to zysk podzielony przez koszt. Ten sam zysk daje zawsze niższą marżę niż narzut.</p>
+</section>
+</div>
+</main>
+
+<script>
+{
+/* USTAWIENIA: tu dopasujemy kalkulator do branży (stawki VAT, szybkie marże, waluta) */
+const CFG={waluta:'zł',vat:[23,8,5,0],vatDomyslny:23,szybkieMarze:[20,30,40,50],szybkieNarzuty:[25,50,100],klucz:'mjw-kalkulator-marzy'};
+
+const $=id=>document.getElementById(id);
+const el={koszt:$('koszt'),dod:$('dod'),cena:$('cena'),proc:$('proc'),vat:$('vat'),ilosc:$('ilosc')};
+let st={mode:'cena',typ:'netto'};
+
+el.vat.innerHTML=CFG.vat.map(v=>`<option value="${v}">${v}%${v===0?' (zw.)':''}</option>`).join('');
+
+const zl=new Intl.NumberFormat('pl-PL',{minimumFractionDigits:2,maximumFractionDigits:2});
+const pr=new Intl.NumberFormat('pl-PL',{maximumFractionDigits:1});
+const money=n=>zl.format(n)+' '+CFG.waluta;
+const pct=n=>pr.format(n)+'%';
+const num=s=>{s=String(s||'').replace(/\s/g,'').replace(',','.');if(s==='')return null;const n=Number(s);return isFinite(n)?n:NaN};
+
+function setGroup(sel,attr,val){document.querySelectorAll(sel).forEach(b=>b.setAttribute('aria-pressed',b.dataset[attr]===val))}
+
+function chips(){
+  const list=st.mode==='marza'?CFG.szybkieMarze:CFG.szybkieNarzuty;
+  $('chips').innerHTML=list.map(v=>`<button type="button" class="btn" data-v="${v}">${v}%</button>`).join('');
+}
+
+function setMode(m){
+  st.mode=m;setGroup('[data-mode]','mode',m);
+  $('fCena').hidden=m!=='cena';$('fProc').hidden=m==='cena';
+  $('procLbl').textContent=m==='marza'?'Marża docelowa':'Narzut docelowy';
+  if(m!=='cena')chips();
+  calc();
+}
+
+function calc(){
+  const err=[];
+  const k0=num(el.koszt.value),d=num(el.dod.value)??0,vat=Number(el.vat.value)/100;
+  let q=num(el.ilosc.value);if(q===null)q=1;
+  if(Number.isNaN(k0)||Number.isNaN(d))err.push('Koszt musi być liczbą.');
+  if(Number.isNaN(q)||q<0)err.push('Ilość musi być liczbą dodatnią.');
+  const K=(k0??0)+d;
+  let P=null;
+  if(st.mode==='cena'){
+    const c=num(el.cena.value);
+    if(Number.isNaN(c))err.push('Cena musi być liczbą.');
+    else if(c!==null)P=st.typ==='brutto'?c/(1+vat):c;
+  }else{
+    const p=num(el.proc.value);
+    if(Number.isNaN(p))err.push('Procent musi być liczbą.');
+    else if(p!==null){
+      if(st.mode==='marza'){if(p>=100)err.push('Marża musi być mniejsza niż 100%.');else P=K/(1-p/100)}
+      else P=K*(1+p/100);
+    }
+  }
+  $('err').textContent=err.join(' ');
+  save();
+  if(err.length||k0===null||P===null||!(P>0)){render(null);return}
+  const Z=P-K;
+  render({K,P,Z,m:Z/P*100,n:K>0?Z/K*100:null,B:P*(1+vat),V:P*vat,q,vat});
+}
+
+function render(r){
+  const big=$('rMarza');
+  if(!r){big.textContent='–';big.classList.remove('neg');$('rSub').textContent='Wpisz koszt i cenę, aby zobaczyć wynik.';$('tab').innerHTML='';['bK','bZ','bV'].forEach(i=>$(i).style.width=0);return}
+  big.textContent=pct(r.m);big.classList.toggle('neg',r.Z<0);
+  $('rSub').textContent=r.Z<0?`Strata ${money(-r.Z)} na sztuce. Cena jest niższa niż koszt.`:`Zysk ${money(r.Z)} na sztuce, narzut ${r.n===null?'–':pct(r.n)}.`;
+  const t=r.B||1;
+  $('bK').style.width=Math.max(0,Math.min(r.K,r.P))/t*100+'%';
+  $('bZ').style.width=Math.max(0,r.Z)/t*100+'%';
+  $('bV').style.width=r.V/t*100+'%';
+  const rows=[
+    ['Koszt całkowity / szt.',money(r.K)],
+    ['Cena sprzedaży netto',money(r.P)],
+    [`VAT ${pct(r.vat*100)}`,money(r.V)],
+    ['Cena sprzedaży brutto',money(r.B)],
+    ['Zysk netto / szt.',money(r.Z)],
+    ['Narzut',r.n===null?'–':pct(r.n)]
+  ];
+  if(r.q!==1)rows.push([`Przychód netto × ${pr.format(r.q)} szt.`,money(r.P*r.q)],[`Zysk łącznie × ${pr.format(r.q)} szt.`,money(r.Z*r.q)]);
+  $('tab').innerHTML=rows.map((x,i)=>`<tr${i===rows.length-1&&r.q!==1?' class="sum"':''}><td>${x[0]}</td><td>${x[1]}</td></tr>`).join('');
+  st.last=r;
+}
+
+function save(){try{localStorage.setItem(CFG.klucz,JSON.stringify({mode:st.mode,typ:st.typ,...Object.fromEntries(Object.entries(el).map(([k,v])=>[k,v.value]))}))}catch(e){}}
+function load(){
+  let s=null;try{s=JSON.parse(localStorage.getItem(CFG.klucz))}catch(e){}
+  if(!s)s={mode:'cena',typ:'netto',koszt:'60',dod:'5',cena:'99',proc:'30',vat:String(CFG.vatDomyslny),ilosc:'100'};
+  for(const k in el)if(s[k]!=null)el[k].value=s[k];
+  if(![...el.vat.options].some(o=>o.value===el.vat.value))el.vat.value=String(CFG.vatDomyslny);
+  st.typ=s.typ||'netto';setGroup('[data-typ]','typ',st.typ);
+  setMode(s.mode||'cena');
+}
+
+document.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.mode)));
+document.querySelectorAll('[data-typ]').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();st.typ=b.dataset.typ;setGroup('[data-typ]','typ',st.typ);calc()}));
+$('chips').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b){el.proc.value=b.dataset.v;calc()}});
+Object.values(el).forEach(i=>i.addEventListener('input',calc));
+$('wyczysc').addEventListener('click',()=>{el.koszt.value='';el.dod.value='';el.cena.value='';el.proc.value='';el.ilosc.value='';el.vat.value=String(CFG.vatDomyslny);calc();el.koszt.focus();$('info').textContent=''});
+$('kopiuj').addEventListener('click',async()=>{
+  const r=st.last;if(!r||$('rMarza').textContent==='–'){$('info').textContent='Najpierw uzupełnij dane.';return}
+  const txt=[...document.querySelectorAll('#tab tr')].map(tr=>tr.cells[0].textContent+': '+tr.cells[1].textContent);
+  txt.unshift('Marża: '+pct(r.m));
+  try{await navigator.clipboard.writeText(txt.join('\n'));$('info').textContent='Skopiowano wynik do schowka.'}
+  catch(e){$('info').textContent='Nie udało się skopiować. Zaznacz tabelę ręcznie.'}
+});
+load();
+}
+</script>
+</body>
+</html>
