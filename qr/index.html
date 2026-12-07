@@ -90,7 +90,7 @@ button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
 .wrap>header{text-align:center;margin-bottom:clamp(20px,3vw,32px)}
 .wrap>header h1{font-size:clamp(38px,6vw,60px);letter-spacing:.02em}
 .wrap>header .sub{margin:10px 0 0;color:var(--mute);font-size:17px}
-.grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(18px,3vw,36px);align-items:start}
+.grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(18px,3vw,36px);align-items:stretch}
 @media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:clamp(16px,2.4vw,26px)}
 .tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-bottom:12px;background:var(--bg);padding:5px;border-radius:12px}
@@ -107,8 +107,8 @@ input[type=text],input[type=url],input[type=email],input[type=tel]{width:100%;mi
 <main id="vGen">
 <div class="wrap">
 <header>
-  <h1>Generator kodów QR</h1>
-  <p class="sub">Za darmo, bez limitu, bez reklam</p>
+  <h1>Generuj kod QR</h1>
+  <p class="sub">Za darmo, bez limitów, bez reklam.</p>
 </header>
 <div class="grid">
 <section class="panel" aria-label="Ustawienia kodu">
@@ -151,9 +151,8 @@ input[type=text],input[type=url],input[type=email],input[type=tel]{width:100%;mi
 </section>
 
 <style>
-.out{position:sticky;top:16px}
-@media(max-width:760px){.out{position:static}}
-.sticker{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:clamp(16px,3vw,28px);box-shadow:0 18px 40px -24px rgba(0,0,0,.35)}
+.out{display:flex;flex-direction:column}
+.sticker{flex:1;display:flex;flex-direction:column;justify-content:center;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:clamp(16px,3vw,28px);box-shadow:0 18px 40px -24px rgba(0,0,0,.35)}
 .qrbox{aspect-ratio:1;border-radius:12px;overflow:hidden;display:grid;place-items:center;background:#fff;border:1px solid var(--line)}
 .qrbox img{width:100%;height:100%;image-rendering:pixelated;display:block}
 .empty{color:#666;padding:20px;text-align:center}
@@ -198,6 +197,15 @@ input[type=text],input[type=url],input[type=email],input[type=tel]{width:100%;mi
 .seo .rel a{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border:2px solid var(--or);border-radius:999px;color:var(--ink);text-decoration:none;font:700 14px var(--txt)}
 .seo .rel a:hover{background:var(--orTint)}
 </style>
+<style>
+footer.wrap{padding-block:28px 40px}
+.more>summary{list-style:none;display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border:2px solid var(--or);border-radius:999px;font:700 13px var(--txt);letter-spacing:.04em;cursor:pointer;user-select:none}
+.more>summary::-webkit-details-marker{display:none}
+.more>summary:hover,.more[open]>summary{background:var(--orTint)}
+.more .seo{max-width:760px;margin:0;padding:20px 0 0}
+</style>
+<footer class="wrap"><details class="more">
+  <summary>INFO</summary>
 <section class="seo" aria-label="Opis narzędzia">
 <h2>Jak zrobić kod QR</h2>
 <ol>
@@ -219,6 +227,7 @@ input[type=text],input[type=url],input[type=email],input[type=tel]{width:100%;mi
 <h3>Inne darmowe narzędzia</h3>
 <ul class="rel"><li><a href="../marza/">Kalkulator marży</a></li><li><a href="../waluty/">Przelicznik walut NBP</a></li><li><a href="../ean/">Generator EAN-13</a></li><li><a href="../paleta/">Kalkulator paletowania</a></li><li><a href="../wiz_basic/">Wizualizacja opakowania 3D</a></li></ul>
 </section>
+</details></footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script>

@@ -85,8 +85,8 @@ input[type=checkbox],input[type=range]{accent-color:var(--or);width:auto;min-hei
   <a class="mjwback" href="../" aria-label="Wróć do strony głównej mjwtools" title="Wróć do strony głównej"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><span>Strona główna</span></a>
 </header>
 <div class="hero">
-  <h1>Wizualizacja opakowania 3D</h1>
-  <p>Dostosuj kolorystykę oraz wykończenie materiału, które Ci odpowiada.<br>Sprawdź, czy pasuje do siebie Twój pomysł.</p>
+  <h1>Sprawdź wizualizację</h1>
+  <p>Dostosuj kolorystykę i sprawdź, czy pasuje.</p>
 </div>
 <nav class="tabs ptabs" aria-label="Produkt">
   <button type="button" data-p="bottle" aria-pressed="true">Butelka szamponu</button>
@@ -261,6 +261,15 @@ input[type=checkbox],input[type=range]{accent-color:var(--or);width:auto;min-hei
 .seo .rel a{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border:2px solid var(--or);border-radius:999px;color:var(--ink);text-decoration:none;font:700 14px var(--txt)}
 .seo .rel a:hover{background:var(--orTint)}
 </style>
+<style>
+.infof{max-width:1360px;margin:0 auto;padding:8px max(4vw,16px) 40px}
+.more>summary{list-style:none;display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border:2px solid var(--or);border-radius:999px;font:700 13px var(--txt);letter-spacing:.04em;cursor:pointer;user-select:none}
+.more>summary::-webkit-details-marker{display:none}
+.more>summary:hover,.more[open]>summary{background:var(--orTint)}
+.more .seo{max-width:760px;margin:0;padding:20px 0 0}
+</style>
+<footer class="infof"><details class="more">
+  <summary>INFO</summary>
 <section class="seo" aria-label="Opis narzędzia">
 <h2>Jak zrobić wizualizację opakowania</h2>
 <ol>
@@ -280,6 +289,7 @@ input[type=checkbox],input[type=range]{accent-color:var(--or);width:auto;min-hei
 <h3>Inne darmowe narzędzia</h3>
 <ul class="rel"><li><a href="../qr/">Generator kodów QR</a></li><li><a href="../marza/">Kalkulator marży</a></li><li><a href="../waluty/">Przelicznik walut NBP</a></li><li><a href="../ean/">Generator EAN-13</a></li><li><a href="../paleta/">Kalkulator paletowania</a></li></ul>
 </section>
+</details></footer>
 
 <style>
 .ed{margin-top:12px;display:grid;grid-template-columns:170px minmax(0,1fr);gap:16px;align-items:start;background:var(--bg);border-radius:12px;padding:14px}

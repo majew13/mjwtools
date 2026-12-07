@@ -104,10 +104,11 @@ details.spec .in{padding:0 clamp(18px,2.6vw,28px) clamp(18px,2.6vw,28px)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
 .legend{font-size:13px;color:var(--mute);padding:10px 24px 0;margin:0}
 .infoft{max-width:1080px;margin:0 auto;padding:28px 24px 48px}
-.more summary{list-style:none;display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border:2px solid var(--or);border-radius:999px;font:700 13px var(--txt);letter-spacing:.04em;cursor:pointer;user-select:none}
-.more summary::-webkit-details-marker{display:none}
-.more summary:hover,.more[open] summary{background:var(--orTint)}
+.more>summary{list-style:none;display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border:2px solid var(--or);border-radius:999px;font:700 13px var(--txt);letter-spacing:.04em;cursor:pointer;user-select:none}
+.more>summary::-webkit-details-marker{display:none}
+.more>summary:hover,.more[open]>summary{background:var(--orTint)}
 .moreIn{margin-top:12px;max-width:80ch}
+.more .seo{max-width:760px;margin:0;padding:20px 0 0}
 .moreIn h2{font-size:15px;margin:0 0 6px}
 .moreIn ul{margin:0;padding-left:18px;color:var(--mute);font-size:14px}
 .moreIn li{margin:4px 0}
@@ -146,8 +147,8 @@ details.spec .in{padding:0 clamp(18px,2.6vw,28px) clamp(18px,2.6vw,28px)}
   <a class="mjwback" href="../" aria-label="Wróć do strony głównej mjwtools" title="Wróć do strony głównej"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><span>Strona główna</span></a>
 </header>
 <div class="hero">
-  <h1>Generator kodów <span style="white-space:nowrap">EAN-13</span></h1>
-  <p>Wygeneruj kod EAN-13 sprawdzając cyfrę kontrolną i pobierz za darmo!</p>
+  <h1>Generuj kod <span style="white-space:nowrap">EAN-13</span></h1>
+  <p>Wygeneruj kod EAN-13, sprawdzając cyfrę kontrolną, i pobierz plik za darmo.</p>
 </div>
 <main>
   <section class="card" aria-label="Ustawienia">
@@ -212,6 +213,19 @@ details.spec .in{padding:0 clamp(18px,2.6vw,28px) clamp(18px,2.6vw,28px)}
 .seo .rel a{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border:2px solid var(--or);border-radius:999px;color:var(--ink);text-decoration:none;font:700 14px var(--txt)}
 .seo .rel a:hover{background:var(--orTint)}
 </style>
+<footer class="infoft"><details class="more">
+  <summary>INFO</summary>
+  <div class="moreIn">
+  <h2>Zgodnie ze specyfikacją GS1 (ISO/IEC 15420)</h2>
+      <ul>
+        <li>Moduł X przy 100% = 0,330 mm, symbol 37,29 × 25,93 mm. Dozwolone powiększenie od 80% do 200%.</li>
+        <li>Światło: 11 modułów z lewej i 7 z prawej strony, liczone od skrajnych kresek. Dodatkowo plik ma 1 mm białego marginesu z każdej strony.</li>
+        <li>Kreski strażnicze wydłużone o 5 modułów, cyfry pod kodem krojem OCR-B, pierwsza cyfra w lewym marginesie.</li>
+        <li>SVG ma cyfry zamienione na krzywe i wymiary w milimetrach, więc otwiera się w skali 1:1. Kolor: 100% czerni na białym tle.</li>
+        <li>Numer musi pochodzić z puli przydzielonej Twojej firmie przez GS1 Polska (prefiks 590). Generator sprawdza poprawność zapisu, nie prawo do numeru.</li>
+        <li>Jeśli drukarnia stosuje redukcję grubości kresek (BWR), uwzględnia ją przy przygotowaniu do druku.</li>
+      </ul>
+  </div>
 <section class="seo" aria-label="Opis narzędzia">
 <h2>Jak wygenerować kod kreskowy EAN-13</h2>
 <ol>
@@ -237,19 +251,6 @@ details.spec .in{padding:0 clamp(18px,2.6vw,28px) clamp(18px,2.6vw,28px)}
 <h3>Inne darmowe narzędzia</h3>
 <ul class="rel"><li><a href="../qr/">Generator kodów QR</a></li><li><a href="../marza/">Kalkulator marży</a></li><li><a href="../waluty/">Przelicznik walut NBP</a></li><li><a href="../paleta/">Kalkulator paletowania</a></li><li><a href="../wiz_basic/">Wizualizacja opakowania 3D</a></li></ul>
 </section>
-<footer class="infoft"><details class="more">
-  <summary>INFO</summary>
-  <div class="moreIn">
-  <h2>Zgodnie ze specyfikacją GS1 (ISO/IEC 15420)</h2>
-      <ul>
-        <li>Moduł X przy 100% = 0,330 mm, symbol 37,29 × 25,93 mm. Dozwolone powiększenie od 80% do 200%.</li>
-        <li>Światło: 11 modułów z lewej i 7 z prawej strony, liczone od skrajnych kresek. Dodatkowo plik ma 1 mm białego marginesu z każdej strony.</li>
-        <li>Kreski strażnicze wydłużone o 5 modułów, cyfry pod kodem krojem OCR-B, pierwsza cyfra w lewym marginesie.</li>
-        <li>SVG ma cyfry zamienione na krzywe i wymiary w milimetrach, więc otwiera się w skali 1:1. Kolor: 100% czerni na białym tle.</li>
-        <li>Numer musi pochodzić z puli przydzielonej Twojej firmie przez GS1 Polska (prefiks 590). Generator sprawdza poprawność zapisu, nie prawo do numeru.</li>
-        <li>Jeśli drukarnia stosuje redukcję grubości kresek (BWR), uwzględnia ją przy przygotowaniu do druku.</li>
-      </ul>
-  </div>
 </details></footer>
 <script>
 const FONT = {"upm": 1024, "g": {"0": {"d": "M442 110C492 110 523 112 536 117C570 130 591 152 600 183C620 251 630 352 630 486C630 609 620 710 600 789C592 822 571 844 536 855C521 860 490 862 442 862C394 862 363 860 348 855C313 844 292 822 284 789C264 714 254 617 254 498V486C254 347 264 246 284 183C296 148 317 126 348 117C364 112 395 110 442 110ZM442 -10C333 -10 256 10 211 51C150 112 120 257 120 486C120 707 150 852 211 921C247 962 324 982 442 982C565 982 642 962 673 921C734 842 764 697 764 486C764 255 734 110 673 51C633 10 556 -10 442 -10Z", "adv": 884, "bb": [120, -10, 764, 982]}, "1": {"d": "M500 0V800L270 602V776L498 962H638V0Z", "adv": 884, "bb": [270, 0, 638, 962]}, "2": {"d": "M140 -1C140 144 151 235 173 274C207 347 280 419 392 491C481 548 541 600 573 647C585 664 591 685 591 710C591 726 589 743 584 762C577 789 555 813 519 834C495 849 467 857 434 857C357 857 286 838 221 800C177 774 155 761 155 760C154 791 154 819 154 843C154 868 154 888 155 905C250 952 343 976 434 977C516 977 584 953 638 906C693 859 720 795 720 712C720 642 697 583 651 536C600 483 544 438 483 401C385 341 327 289 308 246C291 205 282 163 281 119H705V-1Z", "adv": 884, "bb": [140, -1, 720, 977]}, "3": {"d": "M464 596 517 586C566 575 605 554 635 523C698 462 730 389 730 305V302C730 217 705 150 656 101C593 38 514 2 418 -7C403 -8 389 -9 374 -9C293 -9 211 11 130 52V184L211 142C256 123 304 114 356 114C370 114 385 115 400 116C466 123 518 146 557 184C593 218 611 255 611 295V301C611 353 595 395 563 428C528 466 480 485 418 485H287V584L547 847H130V967H697V832Z", "adv": 884, "bb": [130, -9, 730, 967]}, "4": {"d": "M265 331H505V526H625V331H742V211H625V-9H505V211H130V337L427 964H553Z", "adv": 884, "bb": [130, -9, 742, 964]}, "5": {"d": "M154 965H633V850H273L262 652C270 653 278 653 287 653H328C426 653 506 624 568 568C631 510 662 436 662 345C662 237 617 152 528 90C439 28 315 -3 157 -3H120V116C126 115 132 115 140 114C146 114 157 114 171 114C283 114 370 135 432 176C494 218 525 277 525 353C525 410 504 456 461 489C418 522 359 539 283 539C264 539 242 538 215 536C188 533 158 530 123 526Z", "adv": 782, "bb": [120, -3, 662, 965]}, "6": {"d": "M451 496C395 496 351 480 320 449C279 409 259 361 259 305V302C260 246 280 197 320 156C355 121 398 104 451 104C514 104 564 128 603 177C631 212 645 251 645 294V305C642 350 627 391 599 428C564 473 514 496 451 496ZM367 605C393 613 420 617 449 617C464 617 478 616 493 614C580 602 649 566 700 505C745 450 768 383 768 305C766 212 741 142 694 94C625 25 545 -10 453 -10C356 -10 284 13 236 60C165 124 130 213 130 326C131 406 166 508 235 632C296 737 388 848 511 967H679L510 785Z", "adv": 884, "bb": [130, -10, 768, 967]}, "7": {"d": "M611 847H140V967H758C758 955 757 936 755 910C747 812 694 714 596 616C534 554 482 475 440 378C428 351 416 285 404 181L398 1H275C278 184 285 295 296 334C332 456 376 546 428 604C535 726 590 791 593 799C604 826 610 842 611 847Z", "adv": 884, "bb": [140, 1, 758, 967]}, "8": {"d": "M444 606C496 633 530 654 546 670C573 697 587 724 588 751V754C588 784 576 810 553 831C529 852 493 862 444 862C395 862 358 852 331 831C312 814 303 791 303 762V751C306 720 320 691 347 664C363 648 395 629 444 606ZM444 109H448C504 109 552 124 591 154C619 176 634 211 635 259V262C635 306 618 347 585 384C554 419 507 448 444 472C390 451 352 429 329 405C286 361 261 318 255 277C254 270 253 262 253 255C253 221 266 189 291 160C320 127 371 110 444 109ZM329 543 289 571C248 597 220 625 204 654C183 692 172 730 172 767C172 786 175 804 180 822C198 886 230 929 276 951C318 972 370 982 432 982H444C551 982 629 951 677 889C703 854 716 816 716 773C716 746 711 718 701 688C686 649 647 607 583 562L558 543L589 523C628 503 666 471 702 427C742 378 762 322 762 258C762 187 746 133 714 96C653 25 563 -11 444 -11C326 -11 238 19 179 78C140 117 120 177 120 259C120 329 146 390 197 442C238 486 268 511 287 516Z", "adv": 884, "bb": [120, -11, 762, 982]}, "9": {"d": "M437 470C493 470 537 486 568 517C609 557 629 605 629 661V664C628 720 608 769 568 810C533 845 490 862 437 862C374 862 324 838 285 789C257 754 243 715 243 672V661C246 616 261 575 289 538C324 493 374 470 437 470ZM521 361C495 353 468 349 439 349C424 349 410 350 395 352C308 364 239 400 188 461C143 516 120 583 120 661C122 754 147 824 194 872C263 941 343 976 435 976C532 976 604 953 652 906C723 842 758 753 758 640C757 560 722 458 653 334C592 229 500 118 377 -1H209L378 181Z", "adv": 884, "bb": [120, -1, 758, 976]}, ">": {"d": "M577 453 127 738V890L759 476V431L127 9V159Z", "adv": 886, "bb": [127, 9, 759, 890]}}};
