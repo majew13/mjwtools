@@ -219,7 +219,13 @@ tr.sum td{font-size:18px}
 .seo .rel a:hover{background:var(--orTint)}
 </style>
 <style>
-footer.wrap{padding-block:28px 40px}
+footer.wrap{padding-block:28px 40px;display:flex;align-items:flex-start;gap:12px 20px;flex-wrap:wrap}
+footer.wrap>.more{flex:1 1 300px;min-width:0}
+.aff{flex:none;display:block;line-height:0;border-radius:8px;opacity:.8;transition:opacity .2s}
+.aff:hover,.aff:focus-visible{opacity:1}
+.aff:focus-visible{outline:3px solid var(--or);outline-offset:3px}
+.aff img{display:block;height:auto;max-height:40px;width:auto;max-width:180px}
+@media(max-width:600px){footer.wrap{flex-direction:column}footer.wrap>.more{flex:none;width:100%}}
 .more>summary{list-style:none;display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border:2px solid var(--or);border-radius:999px;font:700 13px var(--txt);letter-spacing:.04em;cursor:pointer;user-select:none}
 .more>summary::-webkit-details-marker{display:none}
 .more>summary:hover,.more[open]>summary{background:var(--orTint)}
@@ -258,7 +264,9 @@ footer.wrap{padding-block:28px 40px}
 <h3>Inne darmowe narzędzia</h3>
 <ul class="rel"><li><a href="../qr/">Generator kodów QR</a></li><li><a href="../waluty/">Przelicznik walut NBP</a></li><li><a href="../ean/">Generator EAN-13</a></li><li><a href="../paleta/">Kalkulator paletowania</a></li><li><a href="../wiz_basic/">Wizualizacja opakowania 3D</a></li></ul>
 </section>
-</details></footer>
+</details>
+<a class="aff" href="https://fakturownia.pl?partner=cju5rc" target="_blank" rel="sponsored noopener" title="Link partnerski"><img src="https://app.fakturownia.pl/polecam-fakturownie-niebieski.png" alt="Polecam Fakturownia.pl - prosty program do fakturowania online" loading="lazy"></a>
+</footer>
 
 <script>
 {
