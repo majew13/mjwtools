@@ -316,6 +316,19 @@ input:focus,textarea:focus{border-color:var(--or);outline:none;box-shadow:0 0 0 
 @media(max-width:700px){.topics{grid-template-columns:minmax(0,1fr)}}
 .topic{display:grid;align-content:start;gap:4px;padding:14px 16px;border:1px solid var(--line);background:var(--bg);border-radius:12px}
 .topic b{font-size:16px}.topic span{font-size:14px;color:var(--mute);line-height:1.4}
+.fold{padding:0}
+.fold>summary{list-style:none;display:flex;align-items:center;gap:12px;padding:clamp(16px,2.4vw,22px) clamp(20px,3vw,32px);cursor:pointer;border-radius:16px;user-select:none}
+.fold>summary::-webkit-details-marker{display:none}
+.fold>summary h2{margin:0;flex:1}
+.fold>summary:hover{background:var(--orTint)}
+.fold>summary:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+.fold[open]>summary{border-radius:16px 16px 0 0}
+.chev{flex:none;width:32px;height:32px;border:2px solid var(--or);border-radius:50%;display:grid;place-items:center}
+.chev::before{content:"";width:8px;height:8px;border-right:2px solid var(--ink);border-bottom:2px solid var(--ink);transform:translateY(-2px) rotate(45deg);transition:transform .2s}
+.fold.is-open .chev{background:var(--or)}
+.fold.is-open .chev::before{transform:translateY(2px) rotate(-135deg);border-color:var(--orInk)}
+.foldb{overflow:hidden}
+.foldi{padding:0 clamp(20px,3vw,32px) clamp(20px,3vw,28px)}
 .ok{background:var(--orTint);border-radius:10px;padding:10px 14px;font-size:15px;margin-top:12px}
 </style>
 <section class="view" id="v-o-mjwtools" aria-labelledby="h-o">
@@ -324,35 +337,53 @@ input:focus,textarea:focus{border-color:var(--or);outline:none;box-shadow:0 0 0 
     <p>Narzędzia online, które powstały z potrzeb dnia codziennego.</p>
   </div>
   <div class="page">
-    <div class="card">
-      <h2>Po co to jest</h2>
+    <details class="card fold">
+      <summary><h2>Po co to jest</h2><span class="chev" aria-hidden="true"></span></summary>
+      <div class="foldb"><div class="foldi">
       <p>Aby wszystkie narzędzia były w jednym miejscu. Potrzebujesz wygenerować kod QR, policzyć marżę albo skorzystać z innych narzędzi? Odpowiedzią jest MJWTOOLS.</p>
-      <p>Narzędzia za darmo, online i bez zapisywania danych.</p>
-    </div>
-    <div class="card">
-      <h2>Zasady</h2>
+      <p>Narzędzia za darmo, online i bez zapisywania danych.</p></div></div>
+    </details>
+    <details class="card fold">
+      <summary><h2>Zasady</h2><span class="chev" aria-hidden="true"></span></summary>
+      <div class="foldb"><div class="foldi">
       <ul class="list">
         <li><span class="dot">1</span><span><b>Bez rejestracji</b><span class="mute">Otwierasz narzędzie i korzystasz – całkowicie za darmo i bez rejestracji.</span></span></li>
         <li><span class="dot">2</span><span><b>Za darmo</b><span class="mute">Wszystkie narzędzia są bezpłatne.</span></span></li>
         <li><span class="dot">3</span><span><b>Prosto</b><span class="mute">Łatwe w obsłudze i intuicyjne narzędzia do codziennej pracy.</span></span></li>
-      </ul>
-    </div>
-    <div class="card">
-      <h2>Co dalej</h2>
+      </ul></div></div>
+    </details>
+    <details class="card fold">
+      <summary><h2>Co dalej</h2><span class="chev" aria-hidden="true"></span></summary>
+      <div class="foldb"><div class="foldi">
       <p>MJWTOOLS stale się rozwija. Wkrótce powstaną kolejne narzędzia.</p>
       <p>Masz pomysł na narzędzie? Napisz do mnie na e-mail z propozycją.</p>
-      <div class="acts"><a class="btn pri" href="#kontakt">Napisz</a><a class="btn" href="#narzedzia">Zobacz narzędzia</a></div>
-    </div>
-    <div class="card">
-      <h2>Twoje dane osobowe</h2>
+      <div class="acts"><a class="btn pri" href="#kontakt">Napisz</a><a class="btn" href="#narzedzia">Zobacz narzędzia</a></div></div></div>
+    </details>
+    <details class="card fold">
+      <summary><h2>Twoje dane osobowe</h2><span class="chev" aria-hidden="true"></span></summary>
+      <div class="foldb"><div class="foldi">
       <ul class="list">
         <li><span class="dot">✓</span><span><b>Liczenie dzieje się u Ciebie</b><span class="mute">Kody QR i wyliczenia marży powstają w Twojej przeglądarce. Wpisane wartości nie są nigdzie wysyłane.</span></span></li>
         <li><span class="dot">✓</span><span><b>Ostatnie ustawienia zostają na Twoim urządzeniu</b><span class="mute">Narzędzia zapamiętują ostatnio wpisane dane w pamięci przeglądarki, żeby nie trzeba było wpisywać ich od nowa. Usuniesz je, czyszcząc dane przeglądarki.</span></span></li>
         <li><span class="dot">✓</span><span><b>Bez reklam i bez ciasteczek</b><span class="mute">Na stronie nie ma reklam ani ciasteczek. Liczę anonimowe statystyki odwiedzin (PostHog, serwery w UE), żeby wiedzieć, które narzędzia rozwijać. Statystyki działają bez ciasteczek i nie zapisują niczego na Twoim urządzeniu.</span></span></li>
-      </ul>
-    </div>
+      </ul></div></div>
+    </details>
   </div>
 </section>
+<script>
+document.querySelectorAll('.fold').forEach(d=>{
+  const s=d.querySelector('summary'),b=d.querySelector('.foldb');let a=null,st=d.open;d.classList.toggle('is-open',st);
+  s.addEventListener('click',e=>{
+    e.preventDefault();st=!st;d.classList.toggle('is-open',st);
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches){d.open=st;return}
+    const cur=d.open?b.getBoundingClientRect().height:0;if(a)a.cancel();
+    if(st){d.open=true;const h=b.scrollHeight;a=b.animate([{height:cur+'px',opacity:cur?1:0},{height:h+'px',opacity:1}],{duration:320,easing:'cubic-bezier(.2,.7,.2,1)'})}
+    else{a=b.animate([{height:cur+'px',opacity:1},{height:'0px',opacity:0}],{duration:260,easing:'cubic-bezier(.4,0,.6,1)'})}
+    const me=a;a.onfinish=()=>{if(a!==me)return;a=null;if(!st)d.open=false};
+  });
+});
+</script>
+
 
 <section class="view" id="v-wesprzyj" aria-labelledby="h-w">
   <div class="head">
