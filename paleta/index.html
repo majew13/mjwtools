@@ -171,7 +171,7 @@ input[aria-invalid=true]{border-color:var(--warn);box-shadow:0 0 0 1px var(--war
       <label class="f">Dł.<span class="u"><input type="number" min="1" inputmode="numeric" data-k="box.l" id="bl"></span></label>
       <label class="f">Wys.<span class="u"><input type="number" min="1" inputmode="numeric" data-k="box.h" id="bh"></span></label>
     </div>
-    <label class="f kgf">Waga kartonu <small>(opcjonalnie)</small><span class="u kg"><input type="text" inputmode="decimal" autocomplete="off" id="bkg" placeholder="np. 8,5"></span></label>
+    <label class="f kgf"><span class="kgl">Waga kartonu <small>(opcjonalnie)</small></span><span class="u kg"><input type="text" inputmode="decimal" autocomplete="off" id="bkg" placeholder="np. 8,5"></span></label>
     <h2 style="margin-top:18px">Ułożenie <small>dla wszystkich warstw</small></h2>
     <div class="tabs row" role="group" aria-label="Ułożenie kartonów">
       <button type="button" data-or="short" aria-pressed="true">Krótszym bokiem</button>
@@ -276,7 +276,8 @@ body.lydrag .ly .lyh .tabs{visibility:hidden}
 .ii:hover::after,.ii:focus-visible::after{opacity:1}
 .eda .ii::after{left:-10px;transform:none}
 .kpi:nth-child(3n) .ii::after{left:auto;right:-10px;transform:none}
-.kgf{margin-top:12px;max-width:220px}
+.kgf{margin-top:12px;max-width:260px}
+.kgl{white-space:nowrap}
 .kgf small{font-weight:400;color:var(--mute)}
 .u.kg::after{content:"kg"}
 @media(max-width:560px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
