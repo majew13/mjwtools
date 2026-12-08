@@ -523,6 +523,18 @@ function pallet(p){
   return G;
 }
 
+/* rysowanie na ścianie prostopadłościanu: lokalny układ w mm (x w prawo, y w dół) */
+const LOGO=new Image();{const h=document.querySelector('.mjwbrand img');if(h)LOGO.src=h.src}LOGO.onload=()=>req();
+function onFace(G,T,dpr,q,n,fn){const c=[(q[0]+q[3])/2,(q[1]+q[4])/2,(q[2]+q[5])/2],h=[(q[3]-q[0])/2,(q[4]-q[1])/2,(q[5]-q[2])/2];
+  let R,U,hw,hh;if(n[1]){R=[1,0,0];U=[0,0,-n[1]];hw=h[0];hh=h[2]}else{U=[0,1,0];R=[n[2],0,-n[0]];hw=n[0]?h[2]:h[0];hh=h[1]}
+  const pt=(a,b)=>T(c[0]+n[0]*h[0]+R[0]*a+U[0]*b,c[1]+n[1]*h[1]+R[1]*a+U[1]*b,c[2]+n[2]*h[2]+R[2]*a+U[2]*b);
+  const tl=pt(-hw,hh),tr=pt(hw,hh),bl=pt(-hw,-hh),W2=2*hw,H2=2*hh;
+  G.save();G.setTransform(dpr*(tr[0]-tl[0])/W2,dpr*(tr[1]-tl[1])/W2,dpr*(bl[0]-tl[0])/H2,dpr*(bl[1]-tl[1])/H2,dpr*tl[0],dpr*tl[1]);fn(G,W2,H2);G.restore()}
+function euroMark(G,w,h){const cx=w/2,cy=h/2,rx=Math.min(w*.42,h*.95),ry=Math.min(h*.36,rx*.55);G.strokeStyle=rgb(ORL);G.fillStyle=rgb(ORL);G.lineWidth=Math.max(1.2,ry*.12);
+  G.beginPath();G.ellipse(cx,cy,rx,ry,0,0,Math.PI*2);G.stroke();G.font=`700 ${ry*1.05}px Arial,sans-serif`;G.textAlign='center';G.textBaseline='middle';G.fillText('EUR',cx,cy+ry*.06)}
+function logoMark(G,w,h){if(!(LOGO.complete&&LOGO.naturalWidth))return;const ar=LOGO.naturalWidth/LOGO.naturalHeight,lw=Math.min(w*.5,h*.5*ar),lh=lw/ar;
+  G.globalAlpha=.09;G.drawImage(LOGO,(w-lw)/2,(h-lh)/2,lw,lh);G.globalAlpha=1}
+
 function draw(exp){
   const W=exp?exp.W:cv.clientWidth,H=exp?exp.H:cv.clientHeight,dpr=exp?exp.s:(devicePixelRatio||1),C=exp?exp.c:cv,G=exp?C.getContext('2d'):g;
   if(C.width!==Math.round(W*dpr)||C.height!==Math.round(H*dpr)){C.width=Math.round(W*dpr);C.height=Math.round(H*dpr)}
@@ -535,10 +547,11 @@ function draw(exp){
   const T=(x,y,z)=>{const x1=x*cy+z*sy,z1=-x*sy+z*cy,y0=y-yc;return[W/2+x1*s,H/2-(y0*cp-z1*sp)*s,y0*sp+z1*cp]};
   const NZ=(nx,ny,nz)=>ny*sp+(-nx*sy+nz*cy)*cp;
   const ink=col('--ink'),A=col('--boxA'),B=col('--boxB'),tint=col('--orTint'),card=col('--card');
-  const groups=pallet(p).map(gr=>gr.map(q=>({q,c:ORANGE,st:rgb(ORL)})));
+  const isEuro=S.pal==='euro',groups=pallet(p).map((gr,gi)=>gr.map(q=>{const o={q,c:ORANGE,st:rgb(ORL)};
+    if(isEuro&&gi===1){const cx=(q[0]+q[3])/2,cz=(q[2]+q[5])/2;if(Math.abs(cx)>p.l*.3&&Math.abs(cz)>p.w*.3)o.eur=[Math.sign(cx),Math.sign(cz)]}return o}));
   if(ok)S.layers.forEach((L,i)=>{
     const y0=p.h+i*bh,c=i===hl?tint:(i%2?B:A),gr=[];
-    for(const q of layout(L).B)gr.push({q:[q[0],y0,q[1],q[2],y0+bh,q[3]],c,st:rgb(ink,1,i===hl?.9:.55)});
+    for(const q of layout(L).B)gr.push({q:[q[0],y0,q[1],q[2],y0+bh,q[3]],c,st:rgb(ink,1,i===hl?.9:.55),logo:!exp});
     groups.push(gr);
   });
   if(sp<0)groups.reverse();
@@ -549,7 +562,9 @@ function draw(exp){
     gr.sort((a,b)=>a.d-b.d);
     for(const o of gr){
       const q=o.q,V=[];for(let i=0;i<8;i++)V.push(T(i&1?q[3]:q[0],i&2?q[4]:q[1],i&4?q[5]:q[2]));
-      for(const f of vis){G.beginPath();f[1].forEach((ix,j)=>j?G.lineTo(V[ix][0],V[ix][1]):G.moveTo(V[ix][0],V[ix][1]));G.closePath();G.fillStyle=rgb(o.c,f[2]);G.fill();G.strokeStyle=o.st;G.stroke()}
+      for(const f of vis){G.beginPath();f[1].forEach((ix,j)=>j?G.lineTo(V[ix][0],V[ix][1]):G.moveTo(V[ix][0],V[ix][1]));G.closePath();G.fillStyle=rgb(o.c,f[2]);G.fill();G.strokeStyle=o.st;G.stroke();
+        const n=f[0];if(o.logo)onFace(G,T,dpr,q,n,logoMark);
+        else if(o.eur&&((n[0]&&n[0]===o.eur[0])||(n[2]&&n[2]===o.eur[1])))onFace(G,T,dpr,q,n,euroMark)}
     }
   }
   // wymiary palety
@@ -585,7 +600,10 @@ cv.addEventListener('keydown',e=>{const m={ArrowLeft:[-5,0],ArrowRight:[5,0],Arr
 /* ---------- formularz ---------- */
 document.querySelectorAll('[data-pal]').forEach(b=>b.onclick=()=>{S.pal=b.dataset.pal;refit();syncInputs();renderLayers();update()});
 document.querySelectorAll('[data-or]').forEach(b=>b.onclick=()=>{S.orient=b.dataset.or;S.layers=S.layers.map(()=>newLayer(S.orient));syncInputs();renderLayers();update()});
-document.querySelectorAll('[data-k]').forEach(el=>el.addEventListener('input',()=>{const[a,k]=el.dataset.k.split('.');S[a][k]=el.value===''?NaN:Number(el.value);refit();
+document.querySelectorAll('[data-k]').forEach(el=>el.addEventListener('input',()=>{const[a,k]=el.dataset.k.split('.');S[a][k]=el.value===''?NaN:Number(el.value);
+  if(a==='cus'&&S.pal==='own'&&S.cus.h===EURO.h&&((S.cus.w===EURO.w&&S.cus.l===EURO.l)||(S.cus.w===EURO.l&&S.cus.l===EURO.w))){S.pal='euro';syncInputs();
+    const h=$('#orHint');setTimeout(()=>{h.textContent='Podane wymiary to paleta EURO, więc przełączono na PALETA EURO.'},0)}
+  refit();
   document.querySelectorAll('.ly').forEach((li,i)=>{const L=S.layers[i];for(const f of['nw','nl']){const x=li.querySelector(`[data-a=${f}]`);if(x!==document.activeElement)x.value=Number.isFinite(L[f])?L[f]:''}});update()}));
 $('#bkg').value=pos(S.box.kg)?String(S.box.kg).replace('.',','):'';
 $('#bkg').addEventListener('input',e=>{const v=parseFloat(String(e.target.value).replace(',','.'));S.box.kg=v>0?v:NaN;update()});
