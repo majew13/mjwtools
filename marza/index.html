@@ -52,6 +52,15 @@ a{color:var(--or);font-weight:700;text-decoration:underline;text-underline-offse
 </script>
 </head>
 <body>
+<style id="mjw-panels">
+/* Układ paneli: lewy (opcje) nieco węższy; wysokość wiersza wyznacza prawy panel (wynik), a lewy przewija się w tej wysokości */
+@media(min-width:761px){
+body .grid{grid-template-columns:minmax(0,5fr) minmax(0,6fr);align-items:stretch}
+body .grid>.card.main{contain:size;height:auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+body .grid>.card.res{position:static;align-self:start}
+body .res .big{font-size:clamp(56px,min(11vw,10vh),112px)}
+}
+</style>
 
 <style>
 .top{background:var(--card);border-bottom:1px solid var(--line);padding:12px max(4vw,16px);display:flex;align-items:center;gap:12px;flex-wrap:wrap}
@@ -116,6 +125,14 @@ input:focus,select:focus{border-color:var(--or);outline:none;box-shadow:0 0 0 3p
 .chips .btn{min-height:36px;padding:0 12px;font-size:14px}
 .acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
 .err{color:var(--warn);font-size:14px;margin:4px 0 0;min-height:0}
+.fx{background:var(--bg);border-radius:12px;padding:12px 14px;margin:0 0 16px}
+.fx .f{margin-bottom:0}
+.fx select{background:var(--card)}
+.fxr{display:grid;gap:6px;margin-top:12px}
+.fxr[hidden]{display:none}
+.fxr .in input{background:var(--card)}
+.fxr .in input[readonly]{color:var(--mute);cursor:default}
+.fxr .hint{margin:0}
 </style>
 <div class="grid">
 <section class="card main" aria-label="Dane">
@@ -125,10 +142,27 @@ input:focus,select:focus{border-color:var(--or);outline:none;box-shadow:0 0 0 3p
     <button type="button" data-mode="narzut" aria-pressed="false">Cena z narzutu</button>
   </div>
 
+  <div class="fx" id="fx">
+    <div class="f">
+      <label for="wal">Waluta zakupu</label>
+      <select id="wal"><option value="PLN">PLN – złoty polski</option></select>
+    </div>
+    <div class="fxr" id="fxr" hidden>
+      <label for="kurs" style="font-size:15px;font-weight:700;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">Kurs <span id="kursKod"></span>
+        <span class="tabs sm" role="group" aria-label="Źródło kursu">
+          <button type="button" data-kt="nbp" aria-pressed="true">NBP</button>
+          <button type="button" data-kt="wlasny" aria-pressed="false">Własny</button>
+        </span>
+      </label>
+      <div class="in"><input id="kurs" inputmode="decimal" autocomplete="off" readonly><span>zł</span></div>
+      <p class="hint" id="kursInfo"></p>
+    </div>
+  </div>
+
   <div class="row2">
     <div class="f">
       <label for="koszt">Koszt zakupu netto</label>
-      <div class="in"><input id="koszt" inputmode="decimal" autocomplete="off"><span>zł</span></div>
+      <div class="in"><input id="koszt" inputmode="decimal" autocomplete="off"><span id="kosztJ">zł</span></div>
     </div>
     <div class="f">
       <label for="dod">Koszty dodatkowe</label>
@@ -262,6 +296,14 @@ footer.wrap>.more{width:100%}
 <details><summary>Jak przeliczyć narzut na marżę?</summary><p>Marża = narzut ÷ (1 + narzut). Narzut 25% to marża 20%, narzut 50% to marża 33,3%, a narzut 100% to marża 50%.</p></details>
 <details><summary>Czy marża może wynosić ponad 100%?</summary><p>Nie. Dopóki towar ma jakikolwiek koszt, marża zawsze jest niższa niż 100%. Ponad 100% może wynosić narzut.</p></details>
 <details><summary>Czy wpisane kwoty są gdzieś wysyłane?</summary><p>Nie. Wszystkie obliczenia wykonują się w Twojej przeglądarce.</p></details>
+<h3>Kursy walut z API NBP</h3>
+<p>Gdy kupujesz towar w obcej walucie, wybierz ją w polu <b>Waluta zakupu</b>. Kalkulator przeliczy koszt zakupu na złote po <b>średnim kursie Narodowego Banku Polskiego</b> (tabela A) i dopiero wtedy policzy marżę, narzut i ceny w PLN. Koszty dodatkowe i cena sprzedaży pozostają w złotych.</p>
+<ul>
+<li>Kursy pobieramy na bieżąco z publicznego <a href="https://api.nbp.pl/" target="_blank" rel="noopener">API Narodowego Banku Polskiego</a>. Nie wymaga ono rejestracji ani klucza.</li>
+<li>NBP publikuje tabelę A w dni robocze, zwykle między 11:45 a 12:15. W weekendy i święta kalkulator używa ostatniej opublikowanej tabeli, a datę kursu zawsze widzisz pod polem kursu.</li>
+<li>Do NBP wysyłamy tylko kod waluty, np. EUR. Wpisane kwoty nie opuszczają Twojej przeglądarki.</li>
+<li>Jeśli rozliczasz się po innym kursie, np. bankowym albo z faktury, wybierz <b>Własny</b> i wpisz kurs ręcznie.</li>
+</ul>
 <h3>Inne darmowe narzędzia</h3>
 <ul class="rel"><li><a href="../qr/">Generator kodów QR</a></li><li><a href="../waluty/">Przelicznik walut NBP</a></li><li><a href="../ean/">Generator EAN-13</a></li><li><a href="../paleta/">Kalkulator paletowania</a></li><li><a href="../wiz_basic/">Wizualizacja opakowania 3D</a></li><li><a href="../wiz_pro/">Wizualizacje PRO (mockup 3D)</a></li></ul>
 </section>
@@ -277,6 +319,47 @@ const CFG={waluta:'zł',vat:[23,8,5,0],vatDomyslny:23,szybkieMarze:[20,30,40,50]
 const $=id=>document.getElementById(id);
 const el={koszt:$('koszt'),dod:$('dod'),cena:$('cena'),proc:$('proc'),vat:$('vat'),ilosc:$('ilosc')};
 let st={mode:'cena',typ:'netto'};
+/* WALUTY: domyślnie kurs średni NBP (tabela A), można wpisać własny */
+const FX={wal:'PLN',tryb:'nbp',wlasny:'',nbp:{},lista:null};
+const NAZWY={EUR:'euro',USD:'dolar amerykański',GBP:'funt szterling',CHF:'frank szwajcarski',CZK:'korona czeska',SEK:'korona szwedzka',NOK:'korona norweska',DKK:'korona duńska',HUF:'forint (Węgry)',CNY:'juan renminbi (Chiny)',JPY:'jen (Japonia)',UAH:'hrywna (Ukraina)',CAD:'dolar kanadyjski',AUD:'dolar australijski',TRY:'lira turecka'};
+const fx4=new Intl.NumberFormat('pl-PL',{minimumFractionDigits:4,maximumFractionDigits:4});
+function walOpcje(){
+  const kody=FX.lista?FX.lista.map(r=>[r.code,r.currency]):Object.entries(NAZWY);
+  const top=['EUR','USD','GBP','CHF','CZK','CNY'];
+  kody.sort((a,b)=>{const ia=top.indexOf(a[0]),ib=top.indexOf(b[0]);return (ia<0?99:ia)-(ib<0?99:ib)||a[0].localeCompare(b[0])});
+  $('wal').innerHTML='<option value="PLN">PLN – złoty polski</option>'+kody.map(([k,n])=>`<option value="${k}">${k} – ${n}</option>`).join('');
+  $('wal').value=FX.wal;if($('wal').value!==FX.wal){FX.wal='PLN';$('wal').value='PLN'}
+}
+async function nbpLista(){
+  try{const r=await fetch('https://api.nbp.pl/api/exchangerates/tables/A/?format=json');if(!r.ok)throw 0;const t=await r.json();
+    FX.lista=t[0].rates;for(const x of t[0].rates)FX.nbp[x.code]={mid:x.mid,data:t[0].effectiveDate};walOpcje();fxUI();calc()}catch(e){}
+}
+async function nbpKurs(kod){
+  if(FX.nbp[kod])return FX.nbp[kod];
+  const r=await fetch(`https://api.nbp.pl/api/exchangerates/rates/A/${kod}/?format=json`);if(!r.ok)throw 0;const j=await r.json();
+  return FX.nbp[kod]={mid:j.rates[0].mid,data:j.rates[0].effectiveDate};
+}
+function kursPLN(){
+  if(FX.wal==='PLN')return 1;
+  if(FX.tryb==='wlasny'){const v=num(FX.wlasny);return v>0?v:null}
+  return FX.nbp[FX.wal]?FX.nbp[FX.wal].mid:null;
+}
+function fxUI(){
+  const pln=FX.wal==='PLN';$('fxr').hidden=pln;$('kosztJ').textContent=pln?'zł':FX.wal;
+  if(pln)return;
+  $('kursKod').textContent='1 '+FX.wal;setGroup('[data-kt]','kt',FX.tryb);
+  const k=$('kurs'),n=FX.nbp[FX.wal];
+  if(FX.tryb==='nbp'){k.readOnly=true;k.value=n?fx4.format(n.mid):'';
+    $('kursInfo').textContent=n?`Średni kurs NBP z dnia ${n.data.split('-').reverse().join('.')} (tabela A).`:'Pobieram kurs z NBP…'}
+  else{k.readOnly=false;if(document.activeElement!==k)k.value=FX.wlasny;$('kursInfo').textContent=n?`Wpisz własny kurs. Dla porównania kurs NBP: ${fx4.format(n.mid)} zł.`:'Wpisz własny kurs w złotych za 1 '+FX.wal+'.'}
+}
+async function fxZmiana(){
+  fxUI();calc();
+  if(FX.wal==='PLN'||FX.nbp[FX.wal])return;
+  try{await nbpKurs(FX.wal)}catch(e){if(FX.tryb==='nbp'){FX.tryb='wlasny';$('kursInfo').textContent='';}
+    fxUI();$('kursInfo').textContent='Nie udało się pobrać kursu z NBP. Wpisz własny kurs.';calc();return}
+  fxUI();calc();
+}
 
 el.vat.innerHTML=CFG.vat.map(v=>`<option value="${v}">${v}%${v===0?' (zw.)':''}</option>`).join('');
 
@@ -307,7 +390,9 @@ function calc(){
   let q=num(el.ilosc.value);if(q===null)q=1;
   if(Number.isNaN(k0)||Number.isNaN(d))err.push('Koszt musi być liczbą.');
   if(Number.isNaN(q)||q<0)err.push('Ilość musi być liczbą dodatnią.');
-  const K=(k0??0)+d;
+  const kr=kursPLN();
+  if(k0!==null&&!Number.isNaN(k0)&&FX.wal!=='PLN'&&kr===null&&FX.tryb==='wlasny')err.push('Podaj kurs waluty większy od zera.');
+  const K=(k0??0)*(kr??0)+d;
   let P=null;
   if(st.mode==='cena'){
     const c=num(el.cena.value);
@@ -323,9 +408,9 @@ function calc(){
   }
   $('err').textContent=err.join(' ');
   save();
-  if(err.length||k0===null||P===null||!(P>0)){render(null);return}
+  if(err.length||k0===null||kr===null||P===null||!(P>0)){render(null);return}
   const Z=P-K;
-  render({K,P,Z,m:Z/P*100,n:K>0?Z/K*100:null,B:P*(1+vat),V:P*vat,q,vat});
+  render({K,P,Z,m:Z/P*100,n:K>0?Z/K*100:null,B:P*(1+vat),V:P*vat,q,vat,k0,kr});
 }
 
 function render(r){
@@ -337,26 +422,30 @@ function render(r){
   $('bK').style.width=Math.max(0,Math.min(r.K,r.P))/t*100+'%';
   $('bZ').style.width=Math.max(0,r.Z)/t*100+'%';
   $('bV').style.width=r.V/t*100+'%';
-  const rows=[
+  const rows=[];
+  if(FX.wal!=='PLN'){const w=new Intl.NumberFormat('pl-PL',{style:'currency',currency:FX.wal});
+    rows.push([`Koszt zakupu w ${FX.wal}`,w.format(r.k0)],[`Kurs ${FX.wal} (${FX.tryb==='nbp'?'NBP':'własny'})`,fx4.format(r.kr)+' '+CFG.waluta],['Koszt zakupu w PLN',money(r.k0*r.kr)])}
+  rows.push(
     ['Koszt całkowity / szt.',money(r.K)],
     ['Cena sprzedaży netto',money(r.P)],
     [`VAT ${pct(r.vat*100)}`,money(r.V)],
     ['Cena sprzedaży brutto',money(r.B)],
     ['Zysk netto / szt.',money(r.Z)],
     ['Narzut',r.n===null?'–':pct(r.n)]
-  ];
+  );
   if(r.q!==1)rows.push([`Przychód netto × ${pr.format(r.q)} szt.`,money(r.P*r.q)],[`Zysk łącznie × ${pr.format(r.q)} szt.`,money(r.Z*r.q)]);
   $('tab').innerHTML=rows.map((x,i)=>`<tr${i===rows.length-1&&r.q!==1?' class="sum"':''}><td>${x[0]}</td><td>${x[1]}</td></tr>`).join('');
   st.last=r;
 }
 
-function save(){try{localStorage.setItem(CFG.klucz,JSON.stringify({mode:st.mode,typ:st.typ,...Object.fromEntries(Object.entries(el).map(([k,v])=>[k,v.value]))}))}catch(e){}}
+function save(){try{localStorage.setItem(CFG.klucz,JSON.stringify({mode:st.mode,typ:st.typ,wal:FX.wal,kt:FX.tryb,kw:FX.wlasny,...Object.fromEntries(Object.entries(el).map(([k,v])=>[k,v.value]))}))}catch(e){}}
 function load(){
   let s=null;try{s=JSON.parse(localStorage.getItem(CFG.klucz))}catch(e){}
   if(!s)s={mode:'cena',typ:'netto',koszt:'60',dod:'5',cena:'99',proc:'30',vat:String(CFG.vatDomyslny),ilosc:'100'};
   for(const k in el)if(s[k]!=null)el[k].value=s[k];
   if(![...el.vat.options].some(o=>o.value===el.vat.value))el.vat.value=String(CFG.vatDomyslny);
   st.typ=s.typ||'netto';setGroup('[data-typ]','typ',st.typ);
+  FX.wal=s.wal||'PLN';FX.tryb=s.kt==='wlasny'?'wlasny':'nbp';FX.wlasny=s.kw||'';walOpcje();fxZmiana();
   setMode(s.mode||'cena');
 }
 
@@ -364,6 +453,10 @@ document.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',(
 document.querySelectorAll('[data-typ]').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();st.typ=b.dataset.typ;setGroup('[data-typ]','typ',st.typ);calc()}));
 $('chips').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b){el.proc.value=b.dataset.v;calc()}});
 Object.values(el).forEach(i=>i.addEventListener('input',calc));
+$('wal').addEventListener('change',()=>{FX.wal=$('wal').value;fxZmiana()});
+document.querySelectorAll('[data-kt]').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();FX.tryb=b.dataset.kt;
+  if(FX.tryb==='wlasny'&&!FX.wlasny&&FX.nbp[FX.wal])FX.wlasny=fx4.format(FX.nbp[FX.wal].mid);fxZmiana();if(FX.tryb==='wlasny')$('kurs').focus()}));
+$('kurs').addEventListener('input',()=>{if(FX.tryb==='wlasny'){FX.wlasny=$('kurs').value;calc()}});
 $('wyczysc').addEventListener('click',()=>{el.koszt.value='';el.dod.value='';el.cena.value='';el.proc.value='';el.ilosc.value='';el.vat.value=String(CFG.vatDomyslny);calc();el.koszt.focus();$('info').textContent=''});
 $('kopiuj').addEventListener('click',async()=>{
   const r=st.last;if(!r||$('rMarza').textContent==='–'){$('info').textContent='Najpierw uzupełnij dane.';return}
@@ -372,7 +465,7 @@ $('kopiuj').addEventListener('click',async()=>{
   try{await navigator.clipboard.writeText(txt.join('\n'));$('info').textContent='Skopiowano wynik do schowka.'}
   catch(e){$('info').textContent='Nie udało się skopiować. Zaznacz tabelę ręcznie.'}
 });
-load();
+load();nbpLista();
 }
 </script>
 </body>

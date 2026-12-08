@@ -126,6 +126,16 @@ details.spec .in{padding:0 clamp(18px,2.6vw,28px) clamp(18px,2.6vw,28px)}
 </script>
 </head>
 <body>
+<style id="mjw-panels">
+/* Układ paneli: lewy (opcje) nieco węższy; wysokość wiersza wyznacza prawy panel (wynik), a lewy przewija się w tej wysokości */
+@media(min-width:821px){
+body main{grid-template-columns:minmax(0,5fr) minmax(0,6fr);align-items:stretch}
+body main>section:first-child{contain:size;height:auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+body main>section:last-child{position:static;align-self:start}
+body main{max-width:1180px}
+body main>section:last-child .stage{min-height:392px}
+}
+</style>
 <style>
 .mjwtop{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:64px;padding:12px max(4vw,16px);background:var(--card);border-bottom:1px solid var(--line)}
 .mjwbrand{display:flex;align-items:center;gap:12px;min-width:0}

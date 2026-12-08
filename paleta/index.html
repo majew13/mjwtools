@@ -51,6 +51,15 @@ h2,label,b{font-weight:700}
 </script>
 </head>
 <body>
+<style id="mjw-panels">
+/* Układ paneli: lewy (opcje) nieco węższy; wysokość wiersza wyznacza prawy panel (wynik), a lewy przewija się w tej wysokości */
+@media(min-width:901px){
+body .wrap{grid-template-columns:minmax(0,5fr) minmax(0,6fr);align-items:stretch}
+body .wrap>.form{contain:size;height:auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+body .wrap>.viz{position:static;align-self:start}
+body .wrap>.form{padding-right:6px}
+}
+</style>
 
 <style>
 .top{display:flex;align-items:center;gap:16px;padding:14px max(4vw,16px);background:var(--card);border-bottom:1px solid var(--line)}

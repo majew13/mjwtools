@@ -62,6 +62,15 @@ input[type=checkbox],input[type=range]{accent-color:var(--or);width:auto;min-hei
 </script>
 </head>
 <body>
+<style id="mjw-panels">
+/* Układ paneli: lewy (opcje) nieco węższy; wysokość wiersza wyznacza prawy panel (wynik), a lewy przewija się w tej wysokości */
+@media(min-width:901px){
+body .wrap{grid-template-columns:minmax(0,5fr) minmax(0,6fr);align-items:stretch}
+body .wrap>.ctl{contain:size;height:auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+body .wrap>.stagec{position:static;align-self:start}
+body .wrap>.ctl{align-content:start;padding-right:6px}
+}
+</style>
 
 <style>
 .mjwtop{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:64px;padding:12px max(4vw,16px);background:var(--card);border-bottom:1px solid var(--line)}

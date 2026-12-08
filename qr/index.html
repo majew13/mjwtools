@@ -60,6 +60,15 @@ button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
 </script>
 </head>
 <body>
+<style id="mjw-panels">
+/* Układ paneli: lewy (opcje) nieco węższy; wysokość wiersza wyznacza prawy panel (wynik), a lewy przewija się w tej wysokości */
+@media(min-width:761px){
+body .grid{grid-template-columns:minmax(0,5fr) minmax(0,6fr);align-items:stretch}
+body .grid>.panel{contain:size;height:auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+body .grid>.out{position:static;align-self:start}
+
+}
+</style>
 <style>
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px max(4vw,16px);border-bottom:1px solid var(--line);background:var(--card);flex-wrap:wrap}
 .brand{font-family:var(--disp);font-weight:400;font-size:24px;letter-spacing:.02em;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:12px}
