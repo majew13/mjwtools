@@ -171,6 +171,7 @@ input[aria-invalid=true]{border-color:var(--warn);box-shadow:0 0 0 1px var(--war
       <label class="f">Dł.<span class="u"><input type="number" min="1" inputmode="numeric" data-k="box.l" id="bl"></span></label>
       <label class="f">Wys.<span class="u"><input type="number" min="1" inputmode="numeric" data-k="box.h" id="bh"></span></label>
     </div>
+    <label class="f kgf">Waga kartonu <small>(opcjonalnie)</small><span class="u kg"><input type="text" inputmode="decimal" autocomplete="off" id="bkg" placeholder="np. 8,5"></span></label>
     <h2 style="margin-top:18px">Ułożenie <small>dla wszystkich warstw</small></h2>
     <div class="tabs row" role="group" aria-label="Ułożenie kartonów">
       <button type="button" data-or="short" aria-pressed="true">Krótszym bokiem</button>
@@ -189,6 +190,17 @@ input[aria-invalid=true]{border-color:var(--warn);box-shadow:0 0 0 1px var(--war
 .ly.bad{border-color:var(--warn)}
 .lyh{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .lyh .tabs{padding:3px;gap:3px}
+.lyt{display:flex;align-items:center;gap:8px}
+.grip{display:inline-grid;place-items:center;width:28px;height:32px;border-radius:8px;border:1.5px solid var(--or);color:var(--ink);cursor:grab;touch-action:none}
+.grip svg{width:9px;height:14px;fill:currentColor}
+.grip:hover,.grip:focus-visible{background:var(--orTint);outline:none}
+.ly{cursor:grab;user-select:none;-webkit-user-select:none;transition:border-color .15s,transform .18s ease,box-shadow .18s}
+.ly input,.ly .edw{user-select:text;-webkit-user-select:text;cursor:auto}
+.ly.drg{transition:border-color .15s,box-shadow .18s;z-index:3;position:relative;border-color:var(--or);box-shadow:0 12px 28px rgb(0 0 0/.18);background:var(--card);cursor:grabbing}
+.ly.drg *{cursor:grabbing}
+body.lydrag{user-select:none;-webkit-user-select:none}
+body.lydrag .ly>:not(.lyh){display:none}
+body.lydrag .ly .lyh .tabs{visibility:hidden}
 .lyh .tabs button{min-height:36px;font-size:13px;padding:0 10px}
 .lyr{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:end}
 .lyr .x{padding-bottom:10px;color:var(--mute)}
@@ -199,6 +211,31 @@ input[aria-invalid=true]{border-color:var(--warn);box-shadow:0 0 0 1px var(--war
 .lya{display:flex;gap:8px;flex-wrap:wrap}
 .addrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
 .addrow .btn{flex:1 1 auto}
+.cust{display:grid;gap:10px}
+.cust .cin{font-size:14px;color:var(--mute)}
+.edw{display:grid;gap:8px;background:var(--bg);border-radius:12px;padding:10px}
+.edw svg{width:100%;height:auto;display:block;touch-action:manipulation}
+.edw [data-ed]{cursor:pointer}
+.edw [data-ed]:focus-visible{outline:none}
+.edw [data-ed]:focus-visible rect,.edw [data-ed]:focus-visible circle{stroke:var(--ink);stroke-width:2.5}
+.edw .cb rect{fill:var(--boxA);stroke:var(--or);stroke-width:1.5}
+.edw .cb.rl rect{fill:var(--boxB)}
+.edw .cb:hover rect{fill:var(--orTint)}
+.edw .cb.ov rect{stroke:var(--warn);stroke-width:2}
+.edw .pl{fill:none;stroke:var(--mute);stroke-dasharray:5 4}
+.edw .rb circle{fill:var(--card);stroke:var(--or);stroke-width:1.5}
+.edw .rb:hover circle{fill:var(--orTint)}
+.edw .rb text,.edw .cb text{fill:var(--ink);font:700 14px var(--txt);text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.edw .cb text{font-weight:400;fill:var(--mute)}
+.edw .hint{margin:0;font-size:13px;color:var(--mute)}
+.eda{display:flex;gap:8px 14px;flex-wrap:wrap;align-items:center}
+.stp{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:14px}
+.sg{display:inline-flex;border:2px solid var(--or);border-radius:10px;overflow:hidden;margin-left:2px}
+.sg button{min-width:38px;min-height:36px;padding:0 10px;border:0;background:transparent;color:inherit;font:700 18px/1 var(--txt);cursor:pointer}
+.sg button+button{border-left:2px solid var(--or)}
+.sg button:hover:not(:disabled){background:var(--orTint)}
+.sg button:disabled{opacity:.35;cursor:not-allowed}
+.sg button:focus-visible{outline:3px solid var(--or);outline-offset:-3px}
 </style>
   <p class="alert" id="alert" role="alert" hidden></p>
 
@@ -230,7 +267,18 @@ input[aria-invalid=true]{border-color:var(--warn);box-shadow:0 0 0 1px var(--war
 .rng output{min-width:44px;text-align:right;color:var(--ink);font-variant-numeric:tabular-nums}
 .zm{display:flex;gap:6px}
 .zm .btn{min-height:38px;width:42px;padding:0}
-.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.kpi strong.kmm{font-size:clamp(17px,1.7vw,21px);line-height:1.3;white-space:normal}
+.kpi .ks{display:block;font-style:normal;font-size:12.5px;color:var(--mute);margin-top:2px;line-height:1.3}
+.ii{position:relative;display:inline-grid;place-items:center;width:17px;height:17px;min-height:0;margin-left:3px;padding:0;border:1.5px solid var(--or);border-radius:50%;background:transparent;color:var(--ink);font:700 11px/1 var(--txt);cursor:help;vertical-align:1px}
+.ii:hover,.ii:focus-visible{background:var(--or);color:var(--orInk);outline:none}
+.ii::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);width:max-content;max-width:240px;padding:8px 10px;border-radius:10px;background:var(--ink);color:var(--card);font:400 13px/1.4 var(--txt);text-align:left;white-space:normal;box-shadow:0 6px 18px rgb(0 0 0/.18);opacity:0;pointer-events:none;transition:opacity .15s;z-index:5}
+.ii:hover::after,.ii:focus-visible::after{opacity:1}
+.eda .ii::after{left:-10px;transform:none}
+.kpi:nth-child(3n) .ii::after{left:auto;right:-10px;transform:none}
+.kgf{margin-top:12px;max-width:220px}
+.kgf small{font-weight:400;color:var(--mute)}
+.u.kg::after{content:"kg"}
 @media(max-width:560px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
 .kpi span{display:block;font-size:13px;color:var(--mute)}
@@ -262,6 +310,8 @@ input[aria-invalid=true]{border-color:var(--warn);box-shadow:0 0 0 1px var(--war
     <div class="kpi"><span>Warstw</span><strong id="kLay">–</strong></div>
     <div class="kpi"><span>Wysokość ładunku</span><strong id="kLoad">–</strong></div>
     <div class="kpi"><span>Wysokość z paletą</span><strong id="kAll">–</strong></div>
+    <div class="kpi"><span>Waga towaru <button type="button" class="ii" aria-label="Informacja o wadze" data-tip="Waga dotyczy towaru bez palety.">i</button></span><strong id="kKg">–</strong><em class="ks" id="kKgS"></em></div>
+    <div class="kpi"><span>Zapas na krawędziach <button type="button" class="ii" aria-label="Informacja o zapasie" data-tip="Wolne milimetry przy każdej krawędzi palety, gdy ładunek stoi na środku. Dotyczy najlepiej wypełnionej warstwy, szczegóły przy warstwach.">i</button></span><strong class="kmm" id="kFill">–</strong><em class="ks" id="kFillS"></em></div>
   </div>
 </section>
   <div class="foot"><button type="button" class="btn sm danger" id="zero" title="Przywraca wartości domyślne i usuwa wszystkie warstwy">Wyzeruj</button><span id="fUtil"></span><div class="footb"><button type="button" class="btn sm pri" id="png"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Zapisz wizualizację PNG</button><button type="button" class="btn sm" id="copy">Kopiuj podsumowanie</button></div></div>
@@ -330,7 +380,21 @@ const dims=o=>{const a=Math.min(S.box.w,S.box.l),b=Math.max(S.box.w,S.box.l);ret
 const fit=o=>{const p=P(),d=dims(o);if(!(pos(p.w)&&pos(p.l)&&pos(d.dw)&&pos(d.dl)))return{nw:1,nl:1};return{nw:Math.max(1,Math.floor(p.w/d.dw)),nl:Math.max(1,Math.floor(p.l/d.dl))}};
 const newLayer=o=>({o,...fit(o),auto:true});
 if(!S.layers.length)S.layers=[newLayer(S.orient)];
-const refit=()=>S.layers.forEach(L=>{if(L.auto)Object.assign(L,fit(L.o))});
+const refit=()=>S.layers.forEach(L=>{if(L.auto&&!L.custom)Object.assign(L,fit(L.o))});
+const f1=n=>(Math.round(n*10)/10).toLocaleString('pl-PL');
+/* układ warstwy: siatka (nw × nl) albo własny (rzędy wzdłuż długości palety, kartony obracane pojedynczo) */
+function rowsOf(L){return L.rows.map(r=>{const ds=r.c.map(dims);return{ds,dep:ds.length?Math.max(...ds.map(d=>d.dl)):0,wid:ds.reduce((s,d)=>s+d.dw,0)}})}
+function layout(L){
+  if(!L.custom){const d=dims(L.o),uw=L.nw*d.dw,ul=L.nl*d.dl,x0=-ul/2,z0=-uw/2,B=[];
+    for(let a=0;a<L.nl;a++)for(let b=0;b<L.nw;b++)B.push([x0+a*d.dl,z0+b*d.dw,x0+(a+1)*d.dl,z0+(b+1)*d.dw]);
+    return{B,uw,ul,n:L.nw*L.nl,area:L.nw*L.nl*d.dw*d.dl}}
+  const R=rowsOf(L),ul=R.reduce((s,r)=>s+r.dep,0),uw=R.length?Math.max(...R.map(r=>r.wid)):0,B=[];let x=-ul/2,area=0;
+  for(const r of R){let z=-r.wid/2;for(const d of r.ds){B.push([x,z,x+d.dl,z+d.dw]);z+=d.dw;area+=d.dw*d.dl}x+=r.dep}
+  return{B,uw,ul,n:B.length,area};
+}
+const toCustom=L=>{L.custom=true;L.auto=false;L.rows=Array.from({length:Math.max(1,L.nl|0)},()=>({c:Array(Math.max(1,L.nw|0)).fill(L.o)}));L.ed=true};
+const marg=(lo,p)=>({w:(p.w-lo.uw)/2,l:(p.l-lo.ul)/2});
+const margTxt=m=>`zapas na krawędziach: 2 × ${f1(m.w)} mm (szer.), 2 × ${f1(m.l)} mm (dł.)`;
 
 function check(){
   const e=[],le=S.layers.map(()=>''),p=P(),b=S.box;
@@ -340,6 +404,12 @@ function check(){
   if(Math.min(b.w,b.l)>Math.min(p.w,p.l)||Math.max(b.w,b.l)>Math.max(p.w,p.l))
     e.push(`Karton ${fmt(b.w)} × ${fmt(b.l)} mm wychodzi poza paletę ${fmt(p.l)} × ${fmt(p.w)} mm w każdym ułożeniu.`);
   S.layers.forEach((L,i)=>{
+    if(L.custom){
+      if(!L.rows.length||L.rows.some(r=>!r.c.length)){le[i]='Każdy rząd musi mieć co najmniej 1 karton.';return}
+      const R=rowsOf(L),ul=R.reduce((s,r)=>s+r.dep,0),m=[];
+      R.forEach((r,j)=>{if(r.wid>p.w)m.push(`rząd ${j+1} po szerokości o ${fmt(r.wid-p.w)} mm`)});
+      if(ul>p.l)m.push(`rzędy po długości o ${fmt(ul-p.l)} mm`);
+      if(m.length)le[i]='Wychodzi poza paletę: '+m.join(', ')+'.';return}
     const d=dims(L.o);
     if(d.dw>p.w||d.dl>p.l){le[i]='W tym ułożeniu karton wychodzi poza paletę. Zmień bok.';return}
     if(!Number.isInteger(L.nw)||!Number.isInteger(L.nl)||L.nw<1||L.nl<1){le[i]='Liczba kartonów musi być liczbą całkowitą, co najmniej 1.';return}
@@ -351,22 +421,38 @@ function check(){
   return{e,le};
 }
 
+function edSVG(L){
+  const p=P(),s=Math.min(300/p.w,420/p.l),PW=p.w*s,PL=p.l*s,R=rowsOf(L),ul=R.reduce((a,r)=>a+r.dep,0),ox=8,oy=8,cw=PW+2*ox,ctl=126;
+  let y=oy+(PL-ul*s)/2,h=`<svg viewBox="0 0 ${cw+ctl} ${PL+2*oy}" role="group" aria-label="Edytor ułożenia warstwy"><rect class="pl" x="${ox}" y="${oy}" width="${PW}" height="${PL}" rx="4"/>`;
+  R.forEach((r,j)=>{let x=ox+(PW-r.wid*s)/2;const over=r.wid>p.w;
+    r.ds.forEach((d,k)=>{const w=d.dw*s,hh=d.dl*s,o=L.rows[j].c[k];
+      h+=`<g class="cb${o==='long'?' rl':''}${over?' ov':''}" data-ed="rot" data-r="${j}" data-c="${k}" tabindex="0" role="button" aria-label="Rząd ${j+1}, karton ${k+1}: obróć"><rect x="${x+1}" y="${y+1}" width="${Math.max(2,w-2)}" height="${Math.max(2,hh-2)}" rx="3"/>${w>26&&hh>18?`<text x="${x+w/2}" y="${y+hh/2}">${o==='long'?'⟷':'↕'}</text>`:''}</g>`;x+=w});
+    const cy=y+r.dep*s/2,bx=cw+6;
+    [['rrow','↻','obróć rząd'],['add','+','dodaj karton'],['rem','−','usuń karton']].forEach(([a,t,l],q)=>{h+=`<g class="rb" data-ed="${a}" data-r="${j}" tabindex="0" role="button" aria-label="Rząd ${j+1}: ${l}"><circle cx="${bx+17+q*38}" cy="${cy}" r="16"/><text x="${bx+17+q*38}" y="${cy}">${t}</text></g>`});
+    y+=r.dep*s});
+  return h+'</svg>'}
+
 function renderLayers(){
   const one=S.layers.length<2;
   $('#layers').innerHTML=S.layers.map((L,i)=>`<li class="ly" data-i="${i}">
-    <div class="lyh"><b>Warstwa ${i+1}</b>
+    <div class="lyh"><span class="lyt"><span class="grip" tabindex="0" role="button" aria-label="Przesuń warstwę ${i+1}: przytrzymaj i przeciągnij albo użyj strzałek w górę i w dół" title="Przytrzymaj i przeciągnij, aby zmienić kolejność"><svg viewBox="0 0 10 16" aria-hidden="true"><circle cx="2.5" cy="3" r="1.5"/><circle cx="7.5" cy="3" r="1.5"/><circle cx="2.5" cy="8" r="1.5"/><circle cx="7.5" cy="8" r="1.5"/><circle cx="2.5" cy="13" r="1.5"/><circle cx="7.5" cy="13" r="1.5"/></svg></span><b>Warstwa ${i+1}</b></span>
       <div class="tabs row" role="group" aria-label="Ułożenie warstwy ${i+1}">
         <button type="button" data-a="o" data-v="short" aria-pressed="${L.o==='short'}">Krótszy bok</button>
         <button type="button" data-a="o" data-v="long" aria-pressed="${L.o==='long'}">Dłuższy bok</button>
       </div></div>
-    <div class="lyr">
+    ${L.custom?`<div class="cust"><div class="eq"></div>${L.ed?`<div class="edw">${edSVG(L)}
+      <p class="hint">Kliknij karton, aby go obrócić. ↻ obraca cały rząd, + i − dodają lub usuwają karton w rzędzie. Rząd 1 jest z przodu palety (na górze rysunku).</p>
+      <div class="eda"><span class="stp">Rząd <button type="button" class="ii" aria-label="Informacja o rzędach" data-tip="Rzędy liczone wzdłuż dłuższej krawędzi palety. + dodaje rząd na końcu, − usuwa ostatni rząd.">i</button><span class="sg"><button type="button" data-ed="addrow" aria-label="Dodaj rząd">+</button><button type="button" data-ed="delrow" aria-label="Usuń rząd" ${L.rows.length<2?'disabled':''}>−</button></span></span>
+      <span class="stp">Wiersz <button type="button" class="ii" aria-label="Informacja o wierszach" data-tip="Wiersze liczone wzdłuż krótszej krawędzi palety. + dodaje karton na końcu każdego rzędu, − usuwa ostatni karton z każdego rzędu.">i</button><span class="sg"><button type="button" data-ed="addcol" aria-label="Dodaj wiersz">+</button><button type="button" data-ed="delcol" aria-label="Usuń wiersz" ${L.rows.every(r=>r.c.length<2)?'disabled':''}>−</button></span></span>
+      <button type="button" class="btn sm" data-ed="filllayer">Wypełnij warstwę</button></div></div>`:''}</div>`:`<div class="lyr">
       <label class="f">Po szerokości<input type="number" min="1" step="1" inputmode="numeric" data-a="nw" id="nw${i}" value="${L.nw}"></label>
       <span class="x">×</span>
       <label class="f">Po długości<input type="number" min="1" step="1" inputmode="numeric" data-a="nl" id="nl${i}" value="${L.nl}"></label>
       <div class="eq"></div>
-    </div>
+    </div>`}
     <p class="err" hidden></p>
     <div class="lya">
+      <button type="button" class="btn sm" data-ed="${L.custom?'toggle':'open'}">${L.custom?(L.ed?'Zamknij edytor':'Edytuj ułożenie'):'Ułóż ręcznie'}</button>
       <button type="button" class="btn sm" data-a="auto">Dopasuj</button>
       <button type="button" class="btn sm" data-a="dup">Powiel</button>
       <button type="button" class="btn sm danger" data-a="del" ${one?'disabled':''}>Usuń</button>
@@ -391,12 +477,12 @@ function update(){
   }else al.hidden=true;
   for(const el of document.querySelectorAll('[data-k]')){const[a,k]=el.dataset.k.split('.');el.setAttribute('aria-invalid',!pos(S[a][k]))}
   document.querySelectorAll('.ly').forEach((li,i)=>{
-    const L=S.layers[i],d=dims(L.o),err=c.le[i],er=li.querySelector('.err');
+    const L=S.layers[i],err=c.le[i],er=li.querySelector('.err');
     er.hidden=!err;er.textContent=err;li.classList.toggle('bad',!!err);
-    li.querySelector('[data-a=nw]').setAttribute('aria-invalid',/szeroko|całkowit/.test(err));
-    li.querySelector('[data-a=nl]').setAttribute('aria-invalid',/długo|całkowit/.test(err));
-    const n=(L.nw|0)*(L.nl|0),u=pos(p.w*p.l)&&!c.e.length?Math.round(n*d.dw*d.dl/(p.w*p.l)*100):0;
-    li.querySelector('.eq').innerHTML=c.e.length||err?'':`= <b>${fmt(n)} szt.</b> · wypełnienie ${u}% · ${L.auto?'dopasowane automatycznie':'ustawione ręcznie'}`;
+    if(!L.custom){li.querySelector('[data-a=nw]').setAttribute('aria-invalid',/szeroko|całkowit/.test(err));
+    li.querySelector('[data-a=nl]').setAttribute('aria-invalid',/długo|całkowit/.test(err));}
+    const lo=c.e.length||(!L.custom&&!(L.nw>0&&L.nl>0))?null:layout(L),n=lo?lo.n:0,u=lo&&pos(p.w*p.l)?Math.round(lo.area/(p.w*p.l)*100):0;
+    li.querySelector('.eq').innerHTML=c.e.length||err||!lo?'':`= <b>${fmt(n)} szt.</b> · wypełnienie ${u}% · ${margTxt(marg(lo,p))} · ${L.custom?'ułożenie własne':L.auto?'dopasowane automatycznie':'ustawione ręcznie'}`;
   });
   const a=Math.min(S.box.w,S.box.l),b=Math.max(S.box.w,S.box.l);
   $('#orHint').textContent=pos(a)?(S.orient==='short'
@@ -406,11 +492,14 @@ function update(){
   $('#add').disabled=!state.ok;$('#copy').disabled=!state.ok;
   $('#blk').hidden=state.ok;
   if(state.ok){
-    const tot=S.layers.reduce((s,L)=>s+L.nw*L.nl,0),load=S.layers.length*S.box.h;
+    const LO=S.layers.map(layout),tot=LO.reduce((s,lo)=>s+lo.n,0),load=S.layers.length*S.box.h;
+    const kg=S.box.kg;$('#kKg').textContent=pos(kg)?f1(tot*kg)+' kg':'–';$('#kKgS').textContent=pos(kg)?`${fmt(tot)} × ${f1(kg)} kg`:'podaj wagę kartonu';
+    const best=LO.reduce((a,b)=>b.area>a.area?b:a),mg=marg(best,p);$('#kFill').innerHTML=`szer.: 2 × ${f1(mg.w)} mm<br>dł.: 2 × ${f1(mg.l)} mm`;
+    $('#kFillS').textContent='';
     $('#kTot').textContent=fmt(tot);$('#kLay').textContent=S.layers.length;
     $('#kLoad').textContent=fmt(load)+' mm';$('#kAll').textContent=fmt(load+p.h)+' mm';
     $('#fUtil').textContent=`Paleta ${S.pal==='euro'?'EURO':'własna'} ${fmt(p.l)} × ${fmt(p.w)} × ${fmt(p.h)} mm · karton ${fmt(S.box.w)} × ${fmt(S.box.l)} × ${fmt(S.box.h)} mm`;
-  }else{for(const k of['#kTot','#kLay','#kLoad','#kAll'])$(k).textContent='–';$('#fUtil').textContent='Popraw dane, aby zobaczyć wynik.'}
+  }else{for(const k of['#kTot','#kLay','#kLoad','#kAll','#kKg','#kFill'])$(k).textContent='–';$('#kKgS').textContent='';$('#kFillS').textContent='';$('#fUtil').textContent='Popraw dane, aby zobaczyć wynik.'}
   try{localStorage.setItem('mjw-paleta',JSON.stringify(S))}catch(e){}
   req();
 }
@@ -448,8 +537,8 @@ function draw(exp){
   const ink=col('--ink'),A=col('--boxA'),B=col('--boxB'),tint=col('--orTint'),card=col('--card');
   const groups=pallet(p).map(gr=>gr.map(q=>({q,c:ORANGE,st:rgb(ORL)})));
   if(ok)S.layers.forEach((L,i)=>{
-    const d=dims(L.o),y0=p.h+i*bh,x0=-L.nl*d.dl/2,z0=-L.nw*d.dw/2,c=i===hl?tint:(i%2?B:A),gr=[];
-    for(let a=0;a<L.nl;a++)for(let b=0;b<L.nw;b++)gr.push({q:[x0+a*d.dl,y0,z0+b*d.dw,x0+(a+1)*d.dl,y0+bh,z0+(b+1)*d.dw],c,st:rgb(ink,1,i===hl?.9:.55)});
+    const y0=p.h+i*bh,c=i===hl?tint:(i%2?B:A),gr=[];
+    for(const q of layout(L).B)gr.push({q:[q[0],y0,q[1],q[2],y0+bh,q[3]],c,st:rgb(ink,1,i===hl?.9:.55)});
     groups.push(gr);
   });
   if(sp<0)groups.reverse();
@@ -498,26 +587,80 @@ document.querySelectorAll('[data-pal]').forEach(b=>b.onclick=()=>{S.pal=b.datase
 document.querySelectorAll('[data-or]').forEach(b=>b.onclick=()=>{S.orient=b.dataset.or;S.layers=S.layers.map(()=>newLayer(S.orient));syncInputs();renderLayers();update()});
 document.querySelectorAll('[data-k]').forEach(el=>el.addEventListener('input',()=>{const[a,k]=el.dataset.k.split('.');S[a][k]=el.value===''?NaN:Number(el.value);refit();
   document.querySelectorAll('.ly').forEach((li,i)=>{const L=S.layers[i];for(const f of['nw','nl']){const x=li.querySelector(`[data-a=${f}]`);if(x!==document.activeElement)x.value=Number.isFinite(L[f])?L[f]:''}});update()}));
+$('#bkg').value=pos(S.box.kg)?String(S.box.kg).replace('.',','):'';
+$('#bkg').addEventListener('input',e=>{const v=parseFloat(String(e.target.value).replace(',','.'));S.box.kg=v>0?v:NaN;update()});
 const lyEl=$('#layers');
 lyEl.addEventListener('input',e=>{const t=e.target,i=+t.closest('.ly').dataset.i,L=S.layers[i];L[t.dataset.a]=t.value===''?NaN:Number(t.value);L.auto=false;update()});
-lyEl.addEventListener('click',e=>{const t=e.target.closest('button[data-a]');if(!t)return;const i=+t.closest('.ly').dataset.i,L=S.layers[i],a=t.dataset.a;
-  if(a==='o'){L.o=t.dataset.v;Object.assign(L,fit(L.o));L.auto=true}
-  else if(a==='auto')Object.assign(L,fit(L.o),{auto:true});
-  else if(a==='dup')S.layers.splice(i+1,0,{...L});
+/* przeciąganie warstw: przytrzymaj panel warstwy (albo uchwyt) i przeciągnij w nowe miejsce */
+function moveLayer(from,to){if(to<0||to>=S.layers.length||to===from)return false;const [L]=S.layers.splice(from,1);S.layers.splice(to,0,L);return true}
+let LD=null;
+const ldClear=()=>{if(!LD)return;clearTimeout(LD.t);if(LD.raf)cancelAnimationFrame(LD.raf);if(LD.on){document.body.classList.remove('lydrag');document.querySelectorAll('.ly').forEach(x=>{x.style.transform='';x.classList.remove('drg')})}LD=null};
+lyEl.addEventListener('pointerdown',e=>{
+  const li=e.target.closest('.ly');if(!li||e.button>0||S.layers.length<2)return;
+  const grip=e.target.closest('.grip');
+  if(!grip&&e.target.closest('button,input,select,textarea,a,.edw,.tabs'))return;
+  LD={li,i:+li.dataset.i,id:e.pointerId,y0:e.clientY,x0:e.clientX,on:false,to:+li.dataset.i,mouse:e.pointerType==='mouse'};
+  const start=()=>{if(!LD||LD.on)return;LD.on=true;document.body.classList.add('lydrag');li.classList.add('drg');
+    const items=[...document.querySelectorAll('.ly')];LD.items=items;
+    LD.sc=lyEl.closest('.form');if(LD.sc){const r=li.getBoundingClientRect(),b=LD.sc.getBoundingClientRect();if(r.top<b.top||r.bottom>b.bottom)LD.sc.scrollTop+=r.top+r.height/2-(LD.cy??LD.y0)}
+    LD.rects=items.map(x=>x.getBoundingClientRect());LD.s0=LD.sc?LD.sc.scrollTop:0;
+    const gap=items.length>1?LD.rects[1].top-LD.rects[0].bottom:10;LD.step=LD.rects[LD.i].height+gap;try{li.setPointerCapture(LD.id)}catch(_){}if(navigator.vibrate&&!LD.mouse)navigator.vibrate(10)};
+  LD.start=()=>{start();if(LD&&LD.on)ldMove()};LD.t=setTimeout(LD.start,grip?0:(LD.mouse?200:350));
+});
+lyEl.addEventListener('pointermove',e=>{if(!LD||e.pointerId!==LD.id)return;const dy=e.clientY-LD.y0,dx=e.clientX-LD.x0;
+  LD.cy=e.clientY;if(!LD.on){if(Math.hypot(dx,dy)>8){if(LD.mouse)LD.start();else{clearTimeout(LD.t);LD=null;return}}else return}
+  e.preventDefault();LD.cy=e.clientY;ldMove();
+  if(LD.sc&&LD.sc.scrollHeight>LD.sc.clientHeight&&!LD.raf){const tick=()=>{if(!LD||!LD.on){return}const b=LD.sc.getBoundingClientRect(),v=LD.cy<b.top+50?-10:LD.cy>b.bottom-50?10:0;
+    if(v){const st=LD.sc.scrollTop;LD.sc.scrollTop+=v;if(LD.sc.scrollTop!==st)ldMove()}LD.raf=v?requestAnimationFrame(tick):0};LD.raf=requestAnimationFrame(tick)}});
+function ldMove(){const y=(LD.cy??LD.y0)+(LD.sc?LD.sc.scrollTop-LD.s0:0),r=LD.rects[LD.i],dy=y-(r.top+r.height/2);LD.li.style.transform=`translateY(${dy}px)`;
+  let to=LD.i;LD.rects.forEach((q,j)=>{if(j>LD.i&&y>q.top+q.height*.3)to=Math.max(to,j);if(j<LD.i&&y<q.bottom-q.height*.3)to=Math.min(to,j)});LD.to=to;
+  LD.items.forEach((x,j)=>{if(j===LD.i)return;let t=0;if(LD.i<to&&j>LD.i&&j<=to)t=-LD.step;if(LD.i>to&&j<LD.i&&j>=to)t=LD.step;x.style.transform=t?`translateY(${t}px)`:''})}
+const ldEnd=e=>{if(!LD||(e&&e.pointerId!==LD.id))return;const on=LD.on,from=LD.i,to=LD.to;ldClear();
+  if(on){moveLayer(from,to);hl=-1;renderLayers();update();const g=document.querySelector(`.ly[data-i="${to}"] .grip`);if(g&&e&&e.pointerType!=='mouse'){}}};
+lyEl.addEventListener('pointerup',ldEnd);lyEl.addEventListener('pointercancel',ldEnd);
+document.addEventListener('touchmove',e=>{if(LD&&LD.on)e.preventDefault()},{passive:false});
+lyEl.addEventListener('keydown',e=>{const g=e.target.closest&&e.target.closest('.grip');if(!g)return;const i=+g.closest('.ly').dataset.i,d={ArrowUp:-1,ArrowDown:1}[e.key];
+  if(d===undefined)return;e.preventDefault();if(moveLayer(i,i+d)){renderLayers();update();const n=document.querySelector(`.ly[data-i="${i+d}"] .grip`);if(n)n.focus()}});
+lyEl.addEventListener('click',e=>{if(e.target.closest('.grip'))e.stopPropagation()},true);
+
+function edAct(t){const i=+t.closest('.ly').dataset.i,L=S.layers[i],a=t.dataset.ed,r=+t.dataset.r,k=+t.dataset.c,p=P(),flip=o=>o==='short'?'long':'short';
+  if(a==='open'){toCustom(L)}
+  else if(a==='toggle'){L.ed=!L.ed}
+  else if(a==='rot'){L.rows[r].c[k]=flip(L.rows[r].c[k])}
+  else if(a==='rrow'){const c=L.rows[r].c,o=flip(c[0]);const n=Math.max(1,Math.floor(p.w/dims(o).dw));L.rows[r].c=Array(Math.min(n,Math.max(1,c.length))).fill(o);if(L.rows[r].c.length<n)L.rows[r].c=Array(n).fill(o)}
+  else if(a==='add'){const c=L.rows[r].c;c.push(c[c.length-1]||L.o)}
+  else if(a==='rem'){const c=L.rows[r].c;if(c.length>1)c.pop()}
+  else if(a==='addrow'){const last=L.rows[L.rows.length-1];L.rows.push({c:last?[...last.c]:[L.o]})}
+  else if(a==='delrow'){if(L.rows.length>1)L.rows.pop()}
+  else if(a==='fill'||a==='filllayer'){for(const row of L.rows){const o=row.c[0]||L.o,d=dims(o);let used=row.c.reduce((s,x)=>s+dims(x).dw,0);while(used+d.dw<=p.w){row.c.push(o);used+=d.dw}}
+    if(a==='filllayer'){const dep=r=>Math.max(...r.c.map(o=>dims(o).dl));let ul=L.rows.reduce((s2,r)=>s2+dep(r),0);const last=L.rows[L.rows.length-1];
+      while(last&&ul+dep(last)<=p.l){L.rows.push({c:[...last.c]});ul+=dep(last)}}}
+  else if(a==='addcol'){for(const row of L.rows)row.c.push(row.c[row.c.length-1]||L.o)}
+  else if(a==='delcol'){for(const row of L.rows)if(row.c.length>1)row.c.pop()}
+  L.auto=false;const keep=document.activeElement&&document.activeElement.dataset?{ed:document.activeElement.dataset.ed,r:document.activeElement.dataset.r,c:document.activeElement.dataset.c}:null;
+  renderLayers();update();
+  if(keep&&keep.ed){const sel=`.ly[data-i="${i}"] [data-ed="${keep.ed}"]`+(keep.r!==undefined?`[data-r="${keep.r}"]`:'')+(keep.c!==undefined?`[data-c="${keep.c}"]`:'');const el=document.querySelector(sel);if(el)el.focus()}}
+lyEl.addEventListener('keydown',e=>{const t=e.target.closest&&e.target.closest('g[data-ed]');if(t&&(e.key==='Enter'||e.key===' ')){e.preventDefault();edAct(t)}});
+lyEl.addEventListener('click',e=>{const te=e.target.closest('[data-ed]');if(te){edAct(te);return}const t=e.target.closest('button[data-a]');if(!t)return;const i=+t.closest('.ly').dataset.i,L=S.layers[i],a=t.dataset.a;
+  if(a==='o'){L.o=t.dataset.v;Object.assign(L,fit(L.o));L.auto=true;L.custom=false}
+  else if(a==='auto'){Object.assign(L,fit(L.o),{auto:true});L.custom=false}
+  else if(a==='dup')S.layers.splice(i+1,0,JSON.parse(JSON.stringify(L)));
   else if(a==='del'&&S.layers.length>1)S.layers.splice(i,1);
   hl=-1;renderLayers();update()});
 const hov=e=>{const li=e.target.closest&&e.target.closest('.ly');const i=li?+li.dataset.i:-1;if(i!==hl){hl=i;document.querySelectorAll('.ly').forEach((x,j)=>x.classList.toggle('on',j===hl));req()}};
 lyEl.addEventListener('pointerover',hov);lyEl.addEventListener('focusin',hov);
 lyEl.addEventListener('pointerleave',()=>{if(!lyEl.contains(document.activeElement)){hl=-1;document.querySelectorAll('.ly').forEach(x=>x.classList.remove('on'));req()}});
 lyEl.addEventListener('focusout',e=>{if(!lyEl.contains(e.relatedTarget)){hl=-1;document.querySelectorAll('.ly').forEach(x=>x.classList.remove('on'));req()}});
-$('#zero').onclick=()=>{Object.assign(S,DEF());S.layers=[newLayer(S.orient)];hl=-1;try{localStorage.removeItem('mjw-paleta')}catch(e){}
+$('#zero').onclick=()=>{Object.assign(S,DEF());$('#bkg').value='';S.layers=[newLayer(S.orient)];hl=-1;try{localStorage.removeItem('mjw-paleta')}catch(e){}
   syncInputs();renderLayers();setView(S.yaw,S.pitch,'iso');update();const b=$('#zero');b.textContent='Wyzerowano';setTimeout(()=>b.textContent='Wyzeruj',1500)};
-$('#add').onclick=()=>{if(!state.ok)return;const L=S.layers[S.layers.length-1];S.layers.push(L?{...L}:newLayer(S.orient));renderLayers();update()};
+$('#add').onclick=()=>{if(!state.ok)return;const L=S.layers[S.layers.length-1];S.layers.push(L?JSON.parse(JSON.stringify(L)):newLayer(S.orient));renderLayers();update()};
 $('#reset').onclick=()=>{S.layers=S.layers.map(L=>newLayer(L.o));renderLayers();update()};
 $('#copy').onclick=async()=>{if(!state.ok)return;const p=P(),b=S.box;
   const t=[`Paleta ${S.pal==='euro'?'EURO':'własna'}: ${p.l} × ${p.w} × ${p.h} mm`,`Karton: ${b.w} × ${b.l} × ${b.h} mm`,
-    ...S.layers.map((L,i)=>`Warstwa ${i+1}: ${L.nw} × ${L.nl} = ${L.nw*L.nl} szt. (${L.o==='short'?'krótszym':'dłuższym'} bokiem)`),
-    `Razem: ${S.layers.reduce((s,L)=>s+L.nw*L.nl,0)} szt., wysokość z paletą ${S.layers.length*b.h+p.h} mm`].join('\n');
+    ...S.layers.map((L,i)=>{const lo=layout(L),m=marg(lo,p);
+      const nr=L.custom?L.rows.length:0;return(L.custom?`Warstwa ${i+1}: ułożenie własne, ${nr} ${nr===1?'rząd':nr%10>=2&&nr%10<=4&&(nr%100<10||nr%100>=20)?'rzędy':'rzędów'} = ${lo.n} szt.`:`Warstwa ${i+1}: ${L.nw} × ${L.nl} = ${L.nw*L.nl} szt. (${L.o==='short'?'krótszym':'dłuższym'} bokiem)`)+`, ${margTxt(m)}`}),
+    `Razem: ${S.layers.reduce((s,L)=>s+layout(L).n,0)} szt., wysokość z paletą ${S.layers.length*b.h+p.h} mm`,
+    ...(pos(b.kg)?[`Waga towaru (bez palety): ${f1(S.layers.reduce((s,L)=>s+layout(L).n,0)*b.kg)} kg (karton ${f1(b.kg)} kg)`]:[])].join('\n');
   const btn=$('#copy');try{await navigator.clipboard.writeText(t);btn.textContent='Skopiowano'}catch(e){btn.textContent='Nie udało się skopiować'}setTimeout(()=>btn.textContent='Kopiuj podsumowanie',1800)};
 
 /* ---------- zapis PNG aktualnego widoku ---------- */
