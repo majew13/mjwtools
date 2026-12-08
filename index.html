@@ -159,6 +159,11 @@ main{flex:1;width:100%;max-width:1120px;margin:0 auto;padding:clamp(28px,5vw,64p
 .fav.pop svg{animation:pop .3s ease}
 @keyframes pop{50%{transform:scale(1.3)}}
 .tool{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto 1fr auto;column-gap:20px;row-gap:6px;padding:clamp(20px,3vw,30px);border-radius:20px;border:2px solid var(--or);background:var(--or);color:var(--orInk);text-decoration:none;box-shadow:0 14px 34px -22px rgb(0 0 0/.45);transition:transform .18s ease,box-shadow .18s ease}
+.tool.tsoon{filter:grayscale(1);opacity:.55;cursor:not-allowed;box-shadow:none}
+.tool.tsoon:hover{transform:none;box-shadow:none}
+.editing .tool.tsoon{cursor:grab}
+.tool .soonb{justify-self:start;display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;background:rgb(0 0 0/.12);font-weight:700}
+.tool .sn{font-weight:400}
 .toolw[data-cat~="pro"] .tool{position:relative;overflow:hidden;isolation:isolate;background:linear-gradient(135deg,#FCBA63 0%,#FECF8E 42%,#FCBA63 62%,#F4AA4C 100%)}
 .toolw[data-cat~="pro"] .tool::after{content:"";position:absolute;inset:-40% -60%;z-index:-1;pointer-events:none;background:linear-gradient(105deg,transparent 38%,rgb(255 255 255/.22) 44%,rgb(255 255 255/.55) 48.5%,rgb(255 250 235/.75) 50%,rgb(255 255 255/.55) 51.5%,rgb(255 255 255/.22) 56%,transparent 62%);transform:translateX(-60%);animation:proShine 7s ease-in-out infinite}
 .toolw[data-cat~="pro"] .tool:hover::after{opacity:.6}
@@ -297,7 +302,7 @@ main{padding-left:clamp(16px,4vw,40px);padding-right:clamp(16px,4vw,40px)}
     <div class="mv" aria-hidden="false"><button type="button" class="mvb" data-d="-1" aria-label="Przesuń wcześniej"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button><button type="button" class="mvb" data-d="1" aria-label="Przesuń dalej"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button></div>
     <button class="fav" type="button" data-id="waluty" aria-pressed="false" aria-label="Dodaj Przelicznik walut do ulubionych" title="Dodaj do ulubionych"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3s-7.6-4.6-9.3-9.4C1.6 7.6 3.7 4.5 7 4.5c2 0 3.6 1.1 5 3 1.4-1.9 3-3 5-3 3.3 0 5.4 3.1 4.3 6.4-1.7 4.8-9.3 9.4-9.3 9.4z"/></svg></button>
     </div>
-    <div class="toolw" data-id="wiz_basic" data-cat="grafika" data-name="Wizualizacje BASIC">
+    <div class="toolw" data-id="wiz_basic" data-cat="grafika kreatory" data-name="Wizualizacje BASIC">
     <a class="tool" href="wiz_basic/" target="_blank" rel="noopener">
       <span class="ic" aria-hidden="true"><svg viewBox="0 0 48 48" fill="#fff" stroke="#111" stroke-width="2.4" stroke-linejoin="round"><path d="M3 22l5-6h20l-5 6z"/><path d="M23 22l5-6v22l-5 6z"/><rect x="3" y="22" width="20" height="22"/><use href="#mwlogo" transform="translate(5.5 29.4) scale(0.0633)"/><rect x="35" y="3" width="6" height="4" rx="1" fill="#111"/><path d="M35.5 7h5v5l3 4.5V42a2 2 0 0 1-2 2h-7a2 2 0 0 1-2-2V16.5l3-4.5z"/><rect x="32.5" y="24" width="11" height="10" stroke-width="1.6"/><use href="#mwlogo" transform="translate(33.7 26.7) scale(0.0363)"/></svg></span>
       <h2>WIZUALIZACJE<sup>BASIC</sup></h2>
@@ -307,7 +312,7 @@ main{padding-left:clamp(16px,4vw,40px);padding-right:clamp(16px,4vw,40px)}
     <div class="mv" aria-hidden="false"><button type="button" class="mvb" data-d="-1" aria-label="Przesuń wcześniej"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button><button type="button" class="mvb" data-d="1" aria-label="Przesuń dalej"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button></div>
     <button class="fav" type="button" data-id="wiz_basic" aria-pressed="false" aria-label="Dodaj Wizualizacje BASIC do ulubionych" title="Dodaj do ulubionych"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3s-7.6-4.6-9.3-9.4C1.6 7.6 3.7 4.5 7 4.5c2 0 3.6 1.1 5 3 1.4-1.9 3-3 5-3 3.3 0 5.4 3.1 4.3 6.4-1.7 4.8-9.3 9.4-9.3 9.4z"/></svg></button>
     </div>
-    <div class="toolw" data-id="wiz_pro" data-cat="grafika pro" data-name="Wizualizacje PRO">
+    <div class="toolw" data-id="wiz_pro" data-cat="grafika pro kreatory" data-name="Wizualizacje PRO">
     <a class="tool" href="wiz_pro/" target="_blank" rel="noopener">
       <span class="ic" aria-hidden="true"><svg viewBox="0 0 48 48" fill="#fff" stroke="#111" stroke-width="2" stroke-linejoin="round"><path d="M2 20h21v15H2z"/><path d="M7 20v15M13 20v15M18 20v15" fill="none" stroke-width="1.3"/><path d="M7 20v-5h6v5M7 35v5h6v-5"/><path d="M27 26l4-4h13l-4 4z"/><path d="M40 26l4-4v18l-4 4z"/><rect x="27" y="26" width="13" height="18"/><use href="#mwlogo" transform="translate(28.4 32.2) scale(0.0432)"/><rect x="25" y="3" width="20" height="10" rx="2.5" fill="#111" stroke="none"/><text x="35" y="10.9" fill="#fff" stroke="none" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="7.2" text-anchor="middle">PRO</text></svg></span>
       <h2>WIZUALIZACJE<sup>PRO</sup></h2>
@@ -326,6 +331,15 @@ main{padding-left:clamp(16px,4vw,40px);padding-right:clamp(16px,4vw,40px)}
     </a>
     <div class="mv" aria-hidden="false"><button type="button" class="mvb" data-d="-1" aria-label="Przesuń wcześniej"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button><button type="button" class="mvb" data-d="1" aria-label="Przesuń dalej"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button></div>
     <button class="fav" type="button" data-id="paleta" aria-pressed="false" aria-label="Dodaj Paletowanie do ulubionych" title="Dodaj do ulubionych"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3s-7.6-4.6-9.3-9.4C1.6 7.6 3.7 4.5 7 4.5c2 0 3.6 1.1 5 3 1.4-1.9 3-3 5-3 3.3 0 5.4 3.1 4.3 6.4-1.7 4.8-9.3 9.4-9.3 9.4z"/></svg></button>
+    </div>
+    <div class="toolw" data-id="etykiety" data-cat="kreatory" data-name="Kreator etykiet">
+    <a class="tool tsoon" aria-disabled="true" title="Kreator etykiet będzie dostępny wkrótce. Narzędzie jest obecnie rozwijane i dopracowywane.">
+      <span class="ic" aria-hidden="true"><svg viewBox="0 0 48 48" stroke-linejoin="round"><path d="M7 14h34a3 3 0 0 1 3 3v9l-8 8H7a3 3 0 0 1-3-3V17a3 3 0 0 1 3-3z" fill="#fff" stroke="#111" stroke-width="2.2"/><path d="M44 26h-6a2 2 0 0 0-2 2v6z" fill="#E4E4E0" stroke="#111" stroke-width="2.2"/><use href="#mwlogo" transform="translate(11.5 19.6) scale(0.076)"/></svg></span>
+      <h2>KREATOR ETYKIET</h2>
+      <p>Stwórz etykietę gotową do druku.<br><span class="sn">Narzędzie w trakcie rozwoju.</span></p>
+      <span class="go soonb">Dostępne wkrótce</span>
+    </a>
+    <div class="mv" aria-hidden="false"><button type="button" class="mvb" data-d="-1" aria-label="Przesuń wcześniej"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button><button type="button" class="mvb" data-d="1" aria-label="Przesuń dalej"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button></div>
     </div>
   </div>
 </section>
@@ -576,7 +590,7 @@ grid.addEventListener('click',e=>{
   if(e.target.closest('a.tool'))e.preventDefault();
 },true);
 /* kategorie: narzędzie może należeć do kilku (data-cat="a b"); wybór zapamiętywany w przeglądarce */
-const CATS=[['wszystkie','Wszystkie'],['generatory','Generatory'],['kalkulatory','Kalkulatory'],['logistyka','Logistyka'],['grafika','Grafika'],['pro','PRO']];
+const CATS=[['wszystkie','Wszystkie'],['generatory','Generatory'],['kalkulatory','Kalkulatory'],['logistyka','Logistyka'],['grafika','Grafika'],['kreatory','Kreatory'],['pro','PRO']];
 const CK='mjwtools-kategorie';
 const valid=CATS.slice(1).map(c=>c[0]);
 let sel=(()=>{try{const v=JSON.parse(localStorage.getItem(CK));return Array.isArray(v)?v.filter(x=>valid.includes(x)):[]}catch(e){return []}})();
