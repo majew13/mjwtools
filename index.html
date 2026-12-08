@@ -513,7 +513,7 @@ ftog.addEventListener('click',()=>{const fb=document.getElementById('favbar');co
 favRender();
 
 /* układ kafli: kolejność zapisywana w pamięci przeglądarki */
-const OK='mjwtools-uklad';
+const OK='mjwtools-uklad-v2';try{localStorage.removeItem('mjwtools-uklad')}catch(e){}
 const grid=document.getElementById('tools');
 const DEF_ORDER=[...grid.querySelectorAll('.toolw')].map(w=>w.dataset.id);
 const firstSoon=()=>grid.querySelector('.soon');
