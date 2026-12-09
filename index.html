@@ -43,12 +43,12 @@
 /* VOICE: rzeczowa witryna z narzędziami MJW, czysto i dużo powietrza
    IDEA: skrzynka z narzędziami: każde narzędzie to duży, klikalny kafel
    PICTURE: dwa główne pomarańczowe przyciski z rysunkiem kodu QR i paska marży
-   COLOUR/TYPE: identyfikacja MJW: czerń, biel, pomarańcz #FCBA63 tylko na klikalnym; Chump Change + Caviar Dreams
+   COLOUR/TYPE: identyfikacja MJW: czerń, biel, pomarańcz #FCBA63 tylko na klikalnym; Anton + Caviar Dreams
    LAYOUT: pasek z logo i menu, tytuł, kafle obok siebie; poniżej 680px jedna kolumna */
-@font-face{font-family:"Chump Change";src:local("Chump Change"),local("ChumpChange"),url("fonts/ChumpChange.woff2") format("woff2"),url("fonts/ChumpChange.ttf") format("truetype");font-display:swap}
-@font-face{font-family:"Caviar Dreams";src:local("Caviar Dreams"),local("CaviarDreams"),url("fonts/CaviarDreams.woff2") format("woff2"),url("fonts/CaviarDreams.ttf") format("truetype");font-weight:400;font-display:swap}
-@font-face{font-family:"Caviar Dreams";src:local("Caviar Dreams Bold"),local("CaviarDreams-Bold"),url("fonts/CaviarDreams_Bold.woff2") format("woff2"),url("fonts/CaviarDreams_Bold.ttf") format("truetype");font-weight:700;font-display:swap}
-:root{color-scheme:light dark;--or:#FCBA63;--orInk:#1A1206;--orTint:light-dark(#FFF4E6,#2E2416);--bg:light-dark(#F4F4F1,#121413);--card:light-dark(#FFFFFF,#1C1F1E);--ink:light-dark(#111111,#EEF0EE);--mute:light-dark(#5D635F,#9AA29D);--line:light-dark(#DCDDD8,#2E3331);--warn:light-dark(#B42318,#FF8A7A);--disp:"Chump Change",Impact,"Arial Black",sans-serif;--txt:"Caviar Dreams","Century Gothic","Avenir Next",system-ui,sans-serif}
+@font-face{font-family:"Anton";src:url("fonts/Anton-latin.woff2") format("woff2");font-weight:400;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:"Anton";src:url("fonts/Anton-latin-ext.woff2") format("woff2");font-weight:400;font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Caviar Dreams";src:url("fonts/CaviarDreams.woff2") format("woff2"),url("fonts/CaviarDreams.ttf") format("truetype");font-weight:400;font-style:normal;font-display:swap}@font-face{font-family:"Caviar Dreams";src:url("fonts/CaviarDreams_Bold.woff2") format("woff2"),url("fonts/CaviarDreams_Bold.ttf") format("truetype");font-weight:700;font-style:normal;font-display:swap}@font-face{font-family:"Caviar Dreams";src:url("fonts/CaviarDreams_Italic.woff2") format("woff2"),url("fonts/CaviarDreams_Italic.ttf") format("truetype");font-weight:400;font-style:italic;font-display:swap}@font-face{font-family:"Caviar Dreams";src:url("fonts/CaviarDreams_BoldItalic.woff2") format("woff2"),url("fonts/CaviarDreams_BoldItalic.ttf") format("truetype");font-weight:700;font-style:italic;font-display:swap}
+
+:root{color-scheme:light dark;--or:#FCBA63;--orInk:#1A1206;--orTint:light-dark(#FFF4E6,#2E2416);--bg:light-dark(#F4F4F1,#121413);--card:light-dark(#FFFFFF,#1C1F1E);--ink:light-dark(#111111,#EEF0EE);--mute:light-dark(#5D635F,#9AA29D);--line:light-dark(#DCDDD8,#2E3331);--warn:light-dark(#B42318,#FF8A7A);--disp:"Anton",Impact,"Arial Black",sans-serif;--txt:"Caviar Dreams","Century Gothic","Avenir Next",system-ui,sans-serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:90px}
@@ -197,6 +197,13 @@ main{padding-left:clamp(16px,4vw,40px);padding-right:clamp(16px,4vw,40px)}
 @media(max-width:360px){.tool p{font-size:13px}.tool .ic{width:60px}}
 .tool{min-height:0;overflow:hidden}
 .tool p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+/* układ kafla: piktogram + nazwa obok, pod spodem opis, na dole „Otwórz …” */
+.tool{grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto 1fr auto;column-gap:14px;row-gap:8px}
+.tool .ic{grid-row:1;grid-column:1;margin:0}
+.tool h2{grid-row:1;grid-column:2;align-self:center;white-space:normal;padding-right:44px;text-wrap:balance}
+.tool h2 span{white-space:nowrap}
+.tool p{grid-row:2;grid-column:1/-1;align-self:start}
+.tool .go{grid-row:3;grid-column:1/-1;justify-self:end;align-self:end;margin:0}
 .soon{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;min-height:220px;padding:24px;border:2px dashed var(--line);border-radius:20px;background:var(--card);color:var(--mute);text-align:center}
 .soon .ic{width:clamp(60px,6vw,72px);aspect-ratio:1;border-radius:16px;background:var(--bg);display:grid;place-items:center}
 .soon .ic svg{width:50%;height:50%}

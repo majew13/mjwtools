@@ -41,12 +41,12 @@
 /* VOICE: rzeczowe narzędzie firmowe MJW, czysto i dużo powietrza
    IDEA: kartka kalkulacji ceny: koszt, zysk, VAT, cena na półce
    PICTURE: duży wynik marży obok pól + pasek rozkładu ceny
-   COLOUR/TYPE: identyfikacja MJW: czerń, biel, pomarańcz #FCBA63 tylko na klikalnym; Chump Change + Caviar Dreams
+   COLOUR/TYPE: identyfikacja MJW: czerń, biel, pomarańcz #FCBA63 tylko na klikalnym; Anton + Caviar Dreams
    LAYOUT: pasek z logo, pola po lewej, wynik po prawej; poniżej 760px jedna kolumna */
-@font-face{font-family:"Chump Change";src:local("Chump Change"),local("ChumpChange"),url("../fonts/ChumpChange.woff2") format("woff2"),url("../fonts/ChumpChange.ttf") format("truetype");font-display:swap}
-@font-face{font-family:"Caviar Dreams";src:local("Caviar Dreams"),local("CaviarDreams"),url("../fonts/CaviarDreams.woff2") format("woff2"),url("../fonts/CaviarDreams.ttf") format("truetype");font-weight:400;font-display:swap}
-@font-face{font-family:"Caviar Dreams";src:local("Caviar Dreams Bold"),local("CaviarDreams-Bold"),url("../fonts/CaviarDreams_Bold.woff2") format("woff2"),url("../fonts/CaviarDreams_Bold.ttf") format("truetype");font-weight:700;font-display:swap}
-:root{color-scheme:light dark;--or:#FCBA63;--orInk:#1A1206;--orTint:light-dark(#FFF4E6,#2E2416);--bg:light-dark(#F4F4F1,#121413);--card:light-dark(#FFFFFF,#1C1F1E);--ink:light-dark(#111111,#EEF0EE);--mute:light-dark(#5D635F,#9AA29D);--line:light-dark(#DCDDD8,#2E3331);--warn:light-dark(#B42318,#FF8A7A);--seg1:light-dark(#111111,#EEF0EE);--seg2:light-dark(#8A908C,#7C847F);--disp:"Chump Change",Impact,"Arial Black",sans-serif;--txt:"Caviar Dreams","Century Gothic","Avenir Next",system-ui,sans-serif}
+@font-face{font-family:"Anton";src:url("../fonts/Anton-latin.woff2") format("woff2");font-weight:400;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:"Anton";src:url("../fonts/Anton-latin-ext.woff2") format("woff2");font-weight:400;font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Caviar Dreams";src:url("../fonts/CaviarDreams.woff2") format("woff2"),url("../fonts/CaviarDreams.ttf") format("truetype");font-weight:400;font-style:normal;font-display:swap}@font-face{font-family:"Caviar Dreams";src:url("../fonts/CaviarDreams_Bold.woff2") format("woff2"),url("../fonts/CaviarDreams_Bold.ttf") format("truetype");font-weight:700;font-style:normal;font-display:swap}@font-face{font-family:"Caviar Dreams";src:url("../fonts/CaviarDreams_Italic.woff2") format("woff2"),url("../fonts/CaviarDreams_Italic.ttf") format("truetype");font-weight:400;font-style:italic;font-display:swap}@font-face{font-family:"Caviar Dreams";src:url("../fonts/CaviarDreams_BoldItalic.woff2") format("woff2"),url("../fonts/CaviarDreams_BoldItalic.ttf") format("truetype");font-weight:700;font-style:italic;font-display:swap}
+
+:root{color-scheme:light dark;--or:#FCBA63;--orInk:#1A1206;--orTint:light-dark(#FFF4E6,#2E2416);--bg:light-dark(#F4F4F1,#121413);--card:light-dark(#FFFFFF,#1C1F1E);--ink:light-dark(#111111,#EEF0EE);--mute:light-dark(#5D635F,#9AA29D);--line:light-dark(#DCDDD8,#2E3331);--warn:light-dark(#B42318,#FF8A7A);--seg1:light-dark(#111111,#EEF0EE);--seg2:light-dark(#8A908C,#7C847F);--disp:"Anton",Impact,"Arial Black",sans-serif;--txt:"Caviar Dreams","Century Gothic","Avenir Next",system-ui,sans-serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--txt);overflow-x:clip}
@@ -490,6 +490,26 @@ load();nbpLista();
 function sync(){var d=r.getAttribute('data-theme')==='dark';bs.forEach(function(b){b.setAttribute('aria-checked',String(d))})}
 bs.forEach(function(b){b.addEventListener('click',function(){var d=r.getAttribute('data-theme')!=='dark';r.setAttribute('data-theme',d?'dark':'light');try{localStorage.setItem('mjwtools-motyw',d?'dark':'light')}catch(e){}sync()})});
 addEventListener('storage',function(e){if(e.key==='mjwtools-motyw'){r.setAttribute('data-theme',e.newValue==='dark'?'dark':'light');sync()}});sync()})();
+</script>
+<script id="mjw-events">
+/* Zdarzenia PostHog MJW: bez wartości wpisanych przez użytkownika, tylko nazwa narzędzia i rodzaj akcji */
+(function(){
+  var TOOL='marza',used=false;
+  function cap(n,p){try{if(window.posthog&&posthog.capture)posthog.capture(n,p)}catch(e){}}
+  function use(){if(used)return;used=true;cap('tool_used',{tool:TOOL})}
+  var SKIP='.mjwtop,header,footer,.thsw,.more,.seo,.aff';
+  var ACT='button,input,select,textarea,label,canvas,summary,[role=tab],[role=switch],[role=radio],[role=button],[draggable=true],.grip';
+  function inTool(t){return t&&t.closest&&!t.closest(SKIP)}
+  document.addEventListener('input',function(e){if(e.isTrusted&&inTool(e.target))use()},true);
+  document.addEventListener('change',function(e){if(e.isTrusted&&inTool(e.target))use()},true);
+  document.addEventListener('pointerdown',function(e){var t=e.target;if(e.isTrusted&&inTool(t)&&t.closest(ACT))use()},true);
+  document.addEventListener('click',function(e){
+    var a=e.target&&e.target.closest&&e.target.closest('a');if(!a)return;
+    if(a.classList.contains('aff')){var h='';try{h=new URL(a.href).hostname.replace(/^www\./,'').split('.')[0]}catch(x){}cap('affiliate_click',{tool:TOOL,partner:h||'inny'});return}
+    if(a.hasAttribute('download')){var f=(a.getAttribute('download')||'').split('.').pop().toLowerCase();if(!/^[a-z0-9]{2,5}$/.test(f))f='plik';use();cap('result_exported',{tool:TOOL,format:f})}
+  },true);
+  try{var cb=navigator.clipboard;if(cb&&cb.writeText){var w=cb.writeText.bind(cb);cb.writeText=function(t){use();cap('result_exported',{tool:TOOL,format:'copy'});return w(t)}}}catch(e){}
+})();
 </script>
 </body>
 </html>
