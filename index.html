@@ -677,5 +677,19 @@ function sync(){var d=r.getAttribute('data-theme')==='dark';bs.forEach(function(
 bs.forEach(function(b){b.addEventListener('click',function(){var d=r.getAttribute('data-theme')!=='dark';r.setAttribute('data-theme',d?'dark':'light');try{localStorage.setItem('mjwtools-motyw',d?'dark':'light')}catch(e){}sync()})});
 addEventListener('storage',function(e){if(e.key==='mjwtools-motyw'){r.setAttribute('data-theme',e.newValue==='dark'?'dark':'light');sync()}});sync()})();
 </script>
+<script id="mjw-support-events">
+/* Zdarzenia PostHog strony głównej (wsparcie): bez danych użytkownika */
+(function(){
+  function cap(n,p){try{if(window.posthog&&posthog.capture)posthog.capture(n,p)}catch(e){}}
+  var ACT={copyAcc:'kopiuj_konto',copyRcp:'kopiuj_odbiorce',copyTtl:'kopiuj_tytul',share:'kopiuj_link'};
+  document.addEventListener('click',function(e){
+    var t=e.target&&e.target.closest?e.target:null;if(!t)return;
+    var w=t.closest('a[href="#wesprzyj"]');
+    if(w){cap('support_click',{source:w.closest('header')?'menu':'strona'});return}
+    if(t.closest('a[href*="buycoffee.to"]')){cap('support_action',{action:'buycoffee'});return}
+    var b=t.closest('button[id]');if(b&&ACT[b.id])cap('support_action',{action:ACT[b.id]});
+  },true);
+})();
+</script>
 </body>
 </html>
