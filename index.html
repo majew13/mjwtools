@@ -22,13 +22,13 @@
 @media(max-width:720px){.top .thsw{position:absolute;right:max(4vw,16px);top:10px;margin:0}.top{position:sticky;padding-right:calc(max(4vw,16px) + 44px)}}
 </style>
 <title>Darmowe narzędzia online dla firm i sprzedawców | MJW Tools</title>
-<meta name="description" content="Darmowe narzędzia online: generator kodów QR i EAN-13, kalkulator marży, przelicznik walut NBP, kalkulator paletowania i wizualizacje opakowań 3D. Bez rejestracji.">
+<meta name="description" content="Darmowe narzędzia online: generator QR i EAN-13, kalkulator marży, przelicznik walut NBP, paletowanie, wizualizacje opakowań 3D i kreator etykiet. Bez rejestracji.">
 <link rel="canonical" href="https://mjwtools.pl/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="pl_PL">
 <meta property="og:site_name" content="MJW Tools">
 <meta property="og:title" content="Darmowe narzędzia online dla firm i sprzedawców | MJW Tools">
-<meta property="og:description" content="Darmowe narzędzia online: generator kodów QR i EAN-13, kalkulator marży, przelicznik walut NBP, kalkulator paletowania i wizualizacje opakowań 3D. Bez rejestracji.">
+<meta property="og:description" content="Darmowe narzędzia online: generator QR i EAN-13, kalkulator marży, przelicznik walut NBP, paletowanie, wizualizacje opakowań 3D i kreator etykiet. Bez rejestracji.">
 <meta property="og:url" content="https://mjwtools.pl/">
 <meta property="og:image" content="https://mjwtools.pl/og/mjwtools.png">
 <meta property="og:image:width" content="1200">
@@ -42,8 +42,8 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
 <link rel="manifest" href="/site.webmanifest?v=2">
 <meta name="theme-color" content="#FFFFFF">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "MJW Tools", "url": "https://mjwtools.pl/", "inLanguage": "pl", "description": "Darmowe narzędzia online: generator kodów QR i EAN-13, kalkulator marży, przelicznik walut NBP, kalkulator paletowania i wizualizacje opakowań 3D. Bez rejestracji.", "publisher": {"@type": "Organization", "name": "MJW Tools", "url": "https://mjwtools.pl/"}}</script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "ItemList", "name": "Narzędzia MJW Tools", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Generator kodów QR", "url": "https://mjwtools.pl/qr/"}, {"@type": "ListItem", "position": 2, "name": "Kalkulator marży", "url": "https://mjwtools.pl/marza/"}, {"@type": "ListItem", "position": 3, "name": "Przelicznik walut NBP", "url": "https://mjwtools.pl/waluty/"}, {"@type": "ListItem", "position": 4, "name": "Generator EAN-13", "url": "https://mjwtools.pl/ean/"}, {"@type": "ListItem", "position": 5, "name": "Kalkulator paletowania", "url": "https://mjwtools.pl/paleta/"}, {"@type": "ListItem", "position": 6, "name": "Wizualizacja opakowania 3D", "url": "https://mjwtools.pl/wiz_basic/"}, {"@type": "ListItem", "position": 7, "name": "Wizualizacje PRO – mockup opakowania 3D", "url": "https://mjwtools.pl/wiz_pro/"}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "MJW Tools", "url": "https://mjwtools.pl/", "inLanguage": "pl", "description": "Darmowe narzędzia online: generator QR i EAN-13, kalkulator marży, przelicznik walut NBP, paletowanie, wizualizacje opakowań 3D i kreator etykiet. Bez rejestracji.", "publisher": {"@type": "Organization", "name": "MJW Tools", "url": "https://mjwtools.pl/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "ItemList", "name": "Narzędzia MJW Tools", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Generator kodów QR", "url": "https://mjwtools.pl/qr/"}, {"@type": "ListItem", "position": 2, "name": "Kalkulator marży", "url": "https://mjwtools.pl/marza/"}, {"@type": "ListItem", "position": 3, "name": "Przelicznik walut NBP", "url": "https://mjwtools.pl/waluty/"}, {"@type": "ListItem", "position": 4, "name": "Generator EAN-13", "url": "https://mjwtools.pl/ean/"}, {"@type": "ListItem", "position": 5, "name": "Kalkulator paletowania", "url": "https://mjwtools.pl/paleta/"}, {"@type": "ListItem", "position": 6, "name": "Wizualizacja opakowania 3D", "url": "https://mjwtools.pl/wiz_basic/"}, {"@type": "ListItem", "position": 7, "name": "Wizualizacje PRO – mockup opakowania 3D", "url": "https://mjwtools.pl/wiz_pro/"}, {"@type": "ListItem", "position": 8, "name": "Kreator etykiet", "url": "https://mjwtools.pl/etykiety/"}]}</script>
 <style>
 /* VOICE: rzeczowa witryna z narzędziami MJW, czysto i dużo powietrza
    IDEA: skrzynka z narzędziami: każde narzędzie to duży, klikalny kafel
@@ -345,14 +345,15 @@ main{padding-left:clamp(16px,4vw,40px);padding-right:clamp(16px,4vw,40px)}
     <div class="mv" aria-hidden="false"><button type="button" class="mvb" data-d="-1" aria-label="Przesuń wcześniej"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button><button type="button" class="mvb" data-d="1" aria-label="Przesuń dalej"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button></div>
     <button class="fav" type="button" data-id="paleta" aria-pressed="false" aria-label="Dodaj Paletowanie do ulubionych" title="Dodaj do ulubionych"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3s-7.6-4.6-9.3-9.4C1.6 7.6 3.7 4.5 7 4.5c2 0 3.6 1.1 5 3 1.4-1.9 3-3 5-3 3.3 0 5.4 3.1 4.3 6.4-1.7 4.8-9.3 9.4-9.3 9.4z"/></svg></button>
     </div>
-    <div class="toolw" data-id="etykiety" data-cat="kreatory" data-name="Kreator etykiet">
-    <a class="tool tsoon" aria-disabled="true" title="Kreator etykiet będzie dostępny wkrótce. Narzędzie jest obecnie rozwijane i dopracowywane.">
+    <div class="toolw" data-id="etykiety" data-cat="kreatory grafika logistyka" data-name="Kreator etykiet">
+    <a class="tool" href="etykiety/" target="_blank" rel="noopener">
       <span class="ic" aria-hidden="true"><svg viewBox="0 0 48 48" stroke-linejoin="round"><path d="M7 14h34a3 3 0 0 1 3 3v9l-8 8H7a3 3 0 0 1-3-3V17a3 3 0 0 1 3-3z" fill="#fff" stroke="#111" stroke-width="2.2"/><path d="M44 26h-6a2 2 0 0 0-2 2v6z" fill="#E4E4E0" stroke="#111" stroke-width="2.2"/><use href="#mwlogo" transform="translate(11.5 19.6) scale(0.076)"/></svg></span>
       <h2>KREATOR ETYKIET</h2>
-      <p>Stwórz etykietę gotową do druku.<br><span class="sn">Narzędzie w trakcie rozwoju.</span></p>
-      <span class="go soonb">Dostępne wkrótce</span>
+      <p>Stwórz prostą etykietę gotową do wydruku.</p>
+      <span class="go">Otwórz kreator <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
     </a>
     <div class="mv" aria-hidden="false"><button type="button" class="mvb" data-d="-1" aria-label="Przesuń wcześniej"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button><button type="button" class="mvb" data-d="1" aria-label="Przesuń dalej"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button></div>
+    <button class="fav" type="button" data-id="etykiety" aria-pressed="false" aria-label="Dodaj Kreator etykiet do ulubionych" title="Dodaj do ulubionych"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3s-7.6-4.6-9.3-9.4C1.6 7.6 3.7 4.5 7 4.5c2 0 3.6 1.1 5 3 1.4-1.9 3-3 5-3 3.3 0 5.4 3.1 4.3 6.4-1.7 4.8-9.3 9.4-9.3 9.4z"/></svg></button>
     </div>
   </div>
 </section>
